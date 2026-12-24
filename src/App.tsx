@@ -16,6 +16,7 @@ import {
   DEFAULT_SITE_CONFIG,
   clearLocalSiteOverride,
   loadLocalSiteOverride,
+  mergeSiteConfig,
   saveLocalSiteOverride,
   type SiteConfig,
 } from './data/siteConfig';
@@ -35,7 +36,7 @@ export function App() {
   const [currentAct, setCurrentAct] = useState(0);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
-  const [cinemaScope, setCinemaScope] = useState(true);
+  const [cinemaScopeOverride, setCinemaScopeOverride] = useState<boolean | null>(null);
   const [is2DPreviewOverride, setIs2DPreviewOverride] = useState(false);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(
     () => loadLocalSiteOverride() || DEFAULT_SITE_CONFIG
@@ -45,19 +46,15 @@ export function App() {
     return params.get('admin') === '1' || window.location.hash === '#admin';
   });
 
+  const cinemaScope = cinemaScopeOverride ?? siteConfig.scene.showLetterbox;
+
   // Fetch /site-config.json on mount (unless local admin preview override is set)
   const fetchLiveConfig = useCallback(async (forceApply = false) => {
     try {
       const res = await fetch(`/site-config.json?t=${Date.now()}`);
       if (!res.ok) return;
       const remote = (await res.json()) as Partial<SiteConfig>;
-      const merged: SiteConfig = {
-        scene: { ...DEFAULT_SITE_CONFIG.scene, ...(remote.scene || {}) },
-        profile: { ...DEFAULT_SITE_CONFIG.profile, ...(remote.profile || {}) },
-        journey: Array.isArray(remote.journey) && remote.journey.length ? remote.journey : DEFAULT_SITE_CONFIG.journey,
-        projects: Array.isArray(remote.projects) && remote.projects.length ? remote.projects : DEFAULT_SITE_CONFIG.projects,
-        links: Array.isArray(remote.links) && remote.links.length ? remote.links : DEFAULT_SITE_CONFIG.links,
-      };
+      const merged = mergeSiteConfig(remote);
       if (forceApply || !loadLocalSiteOverride()) {
         setSiteConfig(merged);
       }
@@ -71,8 +68,11 @@ export function App() {
   }, [fetchLiveConfig]);
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--card-alpha', String(siteConfig.scene.glassOpacity));
-  }, [siteConfig.scene.glassOpacity]);
+    const root = document.documentElement;
+    root.style.setProperty('--card-alpha', String(siteConfig.scene.glassOpacity));
+    root.style.setProperty('--card-blur', `${siteConfig.scene.glassBlur}px`);
+    root.style.setProperty('--grain-alpha', String(siteConfig.scene.grainOpacity));
+  }, [siteConfig.scene.glassOpacity, siteConfig.scene.glassBlur, siteConfig.scene.grainOpacity]);
 
   // Global keyboard shortcuts: Ctrl+Shift+A (Admin), Left/Right arrows (step projects in Act III)
   useEffect(() => {
@@ -82,7 +82,11 @@ export function App() {
         setAdminOpen((prev) => !prev);
         return;
       }
-      if (!adminOpen && currentAct === 2 && !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
+      if (
+        !adminOpen &&
+        currentAct === 2 &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)
+      ) {
         if (e.key === 'ArrowRight') {
           setActiveReelIndex((prev) => (prev + 1) % siteConfig.projects.length);
         } else if (e.key === 'ArrowLeft') {
@@ -211,7 +215,10 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#08080b] text-[#f5f5f7] overflow-x-hidden">
+    <div
+      className="relative min-h-screen text-[#f5f5f7] overflow-x-hidden transition-colors duration-500"
+      style={{ backgroundColor: siteConfig.scene.backgroundHex }}
+    >
       <Suspense fallback={null}>
         <CinemaStage
           scrollProgressRef={scrollProgressRef}
@@ -239,7 +246,7 @@ export function App() {
         audioOn={audioOn}
         cinemaScope={cinemaScope}
         onToggleAudio={toggleAudio}
-        onToggleCinemaScope={() => setCinemaScope((v) => !v)}
+        onToggleCinemaScope={() => setCinemaScopeOverride((prev) => !(prev ?? siteConfig.scene.showLetterbox))}
         onJumpToSection={jumpToSection}
         onReplayLiftoff={replayLiftoff}
       />
@@ -252,20 +259,24 @@ export function App() {
           onReplayLiftoff={replayLiftoff}
           customAnnouncement={siteConfig.scene.customAnnouncement}
         />
-        <ActJourney />
-        <ActProjects
-          projects={siteConfig.projects}
-          activeReelIndex={activeReelIndex}
-          onSelectReel={setActiveReelIndex}
-        />
-        <LatestAppsSection />
-        <ActArsenalBenchmarks />
-        <ActCreditsPortal
-          profile={siteConfig.profile}
-          links={siteConfig.links}
-          onBackToTop={() => jumpToSection('act-1')}
-          onOpenAdmin={() => setAdminOpen(true)}
-        />
+        {siteConfig.visibleSections.journey && <ActJourney journey={siteConfig.journey} />}
+        {siteConfig.visibleSections.projects && (
+          <ActProjects
+            projects={siteConfig.projects}
+            activeReelIndex={activeReelIndex}
+            onSelectReel={setActiveReelIndex}
+          />
+        )}
+        {siteConfig.visibleSections.apps && <LatestAppsSection />}
+        {siteConfig.visibleSections.stack && <ActArsenalBenchmarks arsenal={siteConfig.arsenal} />}
+        {siteConfig.visibleSections.connect && (
+          <ActCreditsPortal
+            profile={siteConfig.profile}
+            links={siteConfig.links}
+            onBackToTop={() => jumpToSection('act-1')}
+            onOpenAdmin={() => setAdminOpen(true)}
+          />
+        )}
       </main>
 
       <BottomScrubber

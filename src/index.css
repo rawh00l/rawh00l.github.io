@@ -9,6 +9,8 @@
   --cinema-muted: #a1a1a6;
   --cinema-border: rgba(255, 255, 255, 0.11);
   --card-alpha: 0.56;
+  --card-blur: 14px;
+  --grain-alpha: 0.016;
 }
 
 * {
@@ -48,7 +50,7 @@ body {
   width: 200%;
   height: 200%;
   z-index: 35;
-  opacity: 0.016;
+  opacity: var(--grain-alpha, 0.016);
   background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
   background-size: 3px 3px;
   animation: grainShift 0.5s steps(3) infinite;
@@ -125,7 +127,7 @@ body {
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--card-blur, 14px));
 }
 
 .cinema-card-cyan {
@@ -134,7 +136,7 @@ body {
   box-shadow:
     0 16px 38px rgba(0, 0, 0, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--card-blur, 14px));
 }
 
 /* Custom scrollbar */

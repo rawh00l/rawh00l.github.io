@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { JOURNEY_SCENES } from '../data/portfolioData';
+import type { TimelineScene } from '../data/portfolioData';
 import { Compass, GraduationCap, Trophy, GitBranch, Target, ChevronRight, PlaneLanding } from 'lucide-react';
 
 const SCENE_ICONS = [Trophy, GraduationCap, Trophy, GitBranch, Target];
 
-export function ActJourney() {
+interface ActJourneyProps {
+  journey: TimelineScene[];
+}
+
+export function ActJourney({ journey }: ActJourneyProps) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = JOURNEY_SCENES[activeIdx];
-  const Icon = SCENE_ICONS[activeIdx] || Compass;
+  const safeIdx = Math.min(activeIdx, Math.max(0, journey.length - 1));
+  const current = journey[safeIdx];
+  const Icon = SCENE_ICONS[safeIdx] || Compass;
 
   return (
     <section id="act-2" className="relative min-h-screen py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
@@ -32,8 +37,8 @@ export function ActJourney() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: 5-Scene Vertical Selector */}
           <div className="lg:col-span-5 space-y-2.5">
-            {JOURNEY_SCENES.map((scene, idx) => {
-              const isSelected = idx === activeIdx;
+            {journey.map((scene, idx) => {
+              const isSelected = idx === safeIdx;
               return (
                 <button
                   key={scene.id}
@@ -88,7 +93,7 @@ export function ActJourney() {
                 </div>
               </div>
               <span className="font-mono-tech text-xs px-3 py-1 rounded-md bg-white/[0.05] border border-white/12 text-[#d1d1d6]">
-                {current.sceneNumber} / 05
+                {current.sceneNumber} / {String(journey.length).padStart(2, '0')}
               </span>
             </div>
 
@@ -131,13 +136,13 @@ export function ActJourney() {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setActiveIdx((prev) => (prev - 1 + JOURNEY_SCENES.length) % JOURNEY_SCENES.length)}
+                  onClick={() => setActiveIdx((prev) => (prev - 1 + journey.length) % journey.length)}
                   className="cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-mono-tech text-[#d1d1d6] hover:bg-white/10"
                 >
                   ← Prev
                 </button>
                 <button
-                  onClick={() => setActiveIdx((prev) => (prev + 1) % JOURNEY_SCENES.length)}
+                  onClick={() => setActiveIdx((prev) => (prev + 1) % journey.length)}
                   className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
                 >
                   Next →

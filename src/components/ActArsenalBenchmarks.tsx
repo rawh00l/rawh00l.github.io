@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { TECHNICAL_ARSENAL, PORTFOLIO_BENCHMARKS } from '../data/portfolioData';
+import { PORTFOLIO_BENCHMARKS } from '../data/portfolioData';
+import type { ArsenalGroup } from '../data/siteConfig';
 import { Cpu, Sparkles, ExternalLink, Layers } from 'lucide-react';
 
-export function ActArsenalBenchmarks() {
+interface ActArsenalBenchmarksProps {
+  arsenal: ArsenalGroup[];
+}
+
+export function ActArsenalBenchmarks({ arsenal }: ActArsenalBenchmarksProps) {
   const [tab, setTab] = useState<'arsenal' | 'benchmarks'>('arsenal');
 
   return (
@@ -45,7 +50,7 @@ export function ActArsenalBenchmarks() {
 
         {tab === 'arsenal' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {TECHNICAL_ARSENAL.map((category, idx) => (
+            {arsenal.map((category, idx) => (
               <div key={category.group} className="cinema-card rounded-2xl p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">

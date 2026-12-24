@@ -591,11 +591,16 @@ export function CinemaStage({
       const elapsed = clock.elapsedTime;
       const cfg = configRef.current;
 
-      // Sync theme colors & particle count dynamically when Admin Studio edits config
-      const sig = `${cfg.keyLightColor}|${cfg.rimLightColor}|${cfg.particleColorA}|${cfg.particleColorB}|${cfg.particleCount}|${cfg.fogDensity}`;
+      // Sync theme colors, FOV, fog & particle count dynamically when Admin Studio edits config
+      const sig = `${cfg.keyLightColor}|${cfg.rimLightColor}|${cfg.particleColorA}|${cfg.particleColorB}|${cfg.particleCount}|${cfg.fogDensity}|${cfg.cameraFov}|${cfg.backgroundHex}`;
       if (sig !== lastColorSignature) {
         lastColorSignature = sig;
+        fog.color.set(cfg.backgroundHex);
         fog.density = cfg.fogDensity;
+        if (Math.abs(camera.fov - cfg.cameraFov) > 0.1) {
+          camera.fov = cfg.cameraFov;
+          camera.updateProjectionMatrix();
+        }
         projectorKey.color.set(cfg.keyLightColor);
         coneMat.color.set(cfg.keyLightColor);
         rimLight.color.set(cfg.rimLightColor);
@@ -796,7 +801,7 @@ export function CinemaStage({
               arr[1] = tip.y;
               arr[2] = tip.z;
               (line.material as THREE.LineBasicMaterial).opacity =
-                localMorph * (1 - victoryClimb * 0.72) * 0.36;
+                localMorph * (1 - victoryClimb * 0.72) * cfg.trailOpacity;
             }
             line.geometry.attributes.position.needsUpdate = true;
           };
