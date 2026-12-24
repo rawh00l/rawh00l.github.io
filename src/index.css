@@ -139,6 +139,30 @@ body {
   backdrop-filter: blur(var(--card-blur, 14px));
 }
 
+/* Mobile optimizations: higher contrast glass + crisp native scroll */
+@media (max-width: 640px) {
+  .film-grain {
+    display: none;
+  }
+  .cinema-card {
+    background: linear-gradient(160deg, rgba(20, 21, 27, 0.80) 0%, rgba(10, 11, 15, 0.88) 100%);
+    backdrop-filter: blur(8px);
+  }
+  .cinema-card-cyan {
+    background: linear-gradient(160deg, rgba(20, 21, 27, 0.74) 0%, rgba(10, 11, 15, 0.84) 100%);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Hide thin horizontal scrollbars on mobile pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

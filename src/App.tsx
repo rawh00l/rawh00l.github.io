@@ -38,6 +38,7 @@ export function App() {
   const [audioOn, setAudioOn] = useState(false);
   const [cinemaScopeOverride, setCinemaScopeOverride] = useState<boolean | null>(null);
   const [is2DPreviewOverride, setIs2DPreviewOverride] = useState(false);
+  const [autoTourActive, setAutoTourActive] = useState(false);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(
     () => loadLocalSiteOverride() || DEFAULT_SITE_CONFIG
   );
@@ -48,7 +49,7 @@ export function App() {
 
   const cinemaScope = cinemaScopeOverride ?? siteConfig.scene.showLetterbox;
 
-  // Fetch /site-config.json on mount (unless local admin preview override is set)
+  // Fetch /site-config.json on mount
   const fetchLiveConfig = useCallback(async (forceApply = false) => {
     try {
       const res = await fetch(`/site-config.json?t=${Date.now()}`);
@@ -74,7 +75,7 @@ export function App() {
     root.style.setProperty('--grain-alpha', String(siteConfig.scene.grainOpacity));
   }, [siteConfig.scene.glassOpacity, siteConfig.scene.glassBlur, siteConfig.scene.grainOpacity]);
 
-  // Global keyboard shortcuts: Ctrl+Shift+A (Admin), Left/Right arrows (step projects in Act III)
+  // Global keyboard shortcuts: Ctrl+Shift+A (Admin), Left/Right arrows (step projects)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
@@ -108,13 +109,11 @@ export function App() {
     void fetchLiveConfig(true);
   }, [fetchLiveConfig]);
 
+  // Smooth scrolling (Lenis on desktop pointer, native momentum scrolling on mobile touch!)
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.35,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+    const isTouchOrSmall = window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+    let lenis: Lenis | null = null;
+    let tick: ((time: number) => void) | null = null;
 
     const updateProgress = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -135,33 +134,42 @@ export function App() {
       }
     };
 
-    lenis.on('scroll', () => {
-      ScrollTrigger.update();
-      updateProgress();
-    });
-
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    if (!isTouchOrSmall) {
+      lenis = new Lenis({
+        duration: 1.3,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+      lenis.on('scroll', () => {
+        ScrollTrigger.update();
+        updateProgress();
+      });
+      tick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      lenisRef.current = null;
+    }
 
     SECTION_IDS.slice(1).forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       gsap.fromTo(
         el,
-        { opacity: 0.45, y: 28 },
+        { opacity: 0.65, y: 18 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: 0.7,
           ease: 'power2.out',
           scrollTrigger: {
             trigger: el,
-            start: 'top 80%',
-            end: 'top 35%',
-            scrub: 0.5,
+            start: 'top 85%',
+            end: 'top 45%',
+            scrub: 0.4,
           },
         }
       );
@@ -172,13 +180,55 @@ export function App() {
 
     return () => {
       window.removeEventListener('scroll', updateProgress);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      if (tick) gsap.ticker.remove(tick);
+      lenis?.destroy();
       ScrollTrigger.getAll().forEach((t) => t.kill());
     };
   }, []);
 
+  // Film-icon Slow Guided Auto-Tour (smooth continuous slow slide down the entire site)
+  useEffect(() => {
+    if (!autoTourActive) return;
+
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (window.scrollY >= maxScroll - 24) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let accumY = window.scrollY;
+    const speedPxPerSec = 52; // gentle cinematic pace
+
+    const cancelOnManualInput = () => {
+      setAutoTourActive(false);
+    };
+    window.addEventListener('wheel', cancelOnManualInput, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelOnManualInput, { passive: true, once: true });
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.08);
+      lastTime = now;
+      const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      accumY = Math.min(limit, accumY + dt * speedPxPerSec);
+      window.scrollTo(0, accumY);
+      if (accumY >= limit - 2) {
+        setAutoTourActive(false);
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', cancelOnManualInput);
+      window.removeEventListener('touchstart', cancelOnManualInput);
+    };
+  }, [autoTourActive]);
+
   const jumpToSection = useCallback((id: string) => {
+    setAutoTourActive(false);
     cinemaAudio.playReelClick(480);
     const el = document.getElementById(id);
     if (!el) return;
@@ -190,6 +240,7 @@ export function App() {
   }, []);
 
   const replayLiftoff = useCallback(() => {
+    setAutoTourActive(false);
     cinemaAudio.playReelClick(640);
     setIs2DPreviewOverride(true);
     const act1 = document.getElementById('act-1');
@@ -245,6 +296,8 @@ export function App() {
         scrollPercent={scrollPercent}
         audioOn={audioOn}
         cinemaScope={cinemaScope}
+        autoTourActive={autoTourActive}
+        onToggleAutoTour={() => setAutoTourActive((v) => !v)}
         onToggleAudio={toggleAudio}
         onToggleCinemaScope={() => setCinemaScopeOverride((prev) => !(prev ?? siteConfig.scene.showLetterbox))}
         onJumpToSection={jumpToSection}

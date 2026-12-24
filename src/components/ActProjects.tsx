@@ -26,6 +26,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
   }, [autoPlay, viewMode, safeIdx, projects.length, onSelectReel]);
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (window.innerWidth < 1024) return;
     const el = screenCardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -46,46 +47,46 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
   };
 
   return (
-    <section id="act-3" className="relative min-h-screen py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
-      <div className="mx-auto max-w-7xl w-full space-y-8">
+    <section id="act-3" className="relative py-16 sm:py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
+      <div className="mx-auto max-w-7xl w-full space-y-6 sm:space-y-8">
         {/* Header + Mode Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.22em] text-[#a1a1a6] uppercase mb-2">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#a1a1a6] uppercase mb-1.5">
               <Clapperboard className="h-4 w-4 text-[#d4b475]" />
-              <span>ACT III // CHRONOLOGICAL PROJECT SERIES</span>
+              <span>ACT III // PROJECT SERIES</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#f5f5f7]">
-              SEQUENTIAL WORK: <span className="text-[#a1a1a6]">{projects.length} SHIPPED BUILDS</span>
+            <h2 className="font-display text-2xl sm:text-5xl font-bold text-[#f5f5f7]">
+              SEQUENTIAL WORK: <span className="text-[#c7c7cc]">{projects.length} SHIPPED BUILDS</span>
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setAutoPlay((v) => !v)}
-              className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-mono-tech backdrop-blur-md transition-colors ${
+              className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-mono-tech backdrop-blur-md transition-colors ${
                 autoPlay
                   ? 'border-white/40 bg-white/15 text-[#f5f5f7]'
                   : 'border-white/15 bg-white/[0.04] text-[#d1d1d6] hover:bg-white/10'
               }`}
             >
               {autoPlay ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>{autoPlay ? 'Pause Auto-Play' : 'Auto-Play Series'}</span>
+              <span>{autoPlay ? 'Pause Auto-Play' : 'Auto-Play'}</span>
             </button>
 
             <button
               onClick={() => setViewMode(viewMode === 'screening' ? 'matrix' : 'screening')}
-              className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-4 py-2 text-xs font-mono-tech text-[#f5f5f7] hover:bg-[#f5f5f7] hover:text-[#08080b] transition-colors"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-3.5 py-2 text-xs font-mono-tech text-[#f5f5f7] hover:bg-[#f5f5f7] hover:text-[#08080b] transition-colors"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              <span>{viewMode === 'screening' ? 'View All 10' : 'Single View'}</span>
+              <span>{viewMode === 'screening' ? `View All ${projects.length}` : 'Single View'}</span>
             </button>
           </div>
         </div>
 
-        {/* Horizontal Chronological Timeline Tabs */}
-        <div className="overflow-x-auto pb-2">
-          <div className="inline-flex gap-2 min-w-full">
+        {/* Horizontal Project Pill Strip */}
+        <div className="overflow-x-auto no-scrollbar pb-1">
+          <div className="inline-flex gap-2">
             {projects.map((reel, idx) => {
               const active = idx === safeIdx;
               return (
@@ -95,20 +96,20 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                     selectReel(idx);
                     if (viewMode === 'matrix') setViewMode('screening');
                   }}
-                  className={`cursor-pointer shrink-0 rounded-xl px-3.5 py-2.5 text-left border backdrop-blur-md transition-all ${
+                  className={`cursor-pointer shrink-0 rounded-xl px-3 py-2 text-left border backdrop-blur-md transition-all ${
                     active
-                      ? 'bg-white/[0.11] border-white/40 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
-                      : 'bg-white/[0.025] border-white/10 hover:border-white/25 hover:bg-white/[0.05]'
+                      ? 'bg-white/[0.12] border-white/40 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
+                      : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.05]'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-mono-tech text-[10px] tracking-wider text-[#a1a1a6]">
                     <span
-                      className="h-1.5 w-1.5 rounded-full"
+                      className="h-1.5 w-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: reel.accentColor }}
                     />
-                    <span>{reel.reelNumber} • {reel.date}</span>
+                    <span>#{reel.reelNumber} • {reel.date}</span>
                   </div>
-                  <div className="mt-0.5 text-xs font-semibold text-[#f5f5f7] max-w-[140px] truncate">
+                  <div className="mt-0.5 text-xs font-semibold text-[#f5f5f7] max-w-[155px] truncate">
                     {reel.title}
                   </div>
                 </button>
@@ -117,100 +118,90 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
           </div>
         </div>
 
-        {/* View A: Frosted Glass Stage */}
+        {/* View A: Single Project Showcase */}
         {viewMode === 'screening' ? (
           <div
             ref={screenCardRef}
             onMouseMove={handleCardMove}
             onMouseLeave={resetCardTilt}
-            className="cinema-card rounded-3xl p-6 sm:p-10 transition-transform duration-200 ease-out relative overflow-hidden"
+            className="cinema-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 lg:p-10 transition-transform duration-200 ease-out relative overflow-hidden"
           >
             <div className="sprocket-strip absolute top-0 left-0 right-0 opacity-60" />
             <div className="sprocket-strip absolute bottom-0 left-0 right-0 opacity-60" />
 
-            {/* Subtle Ambient Glow */}
-            <div
-              className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full blur-[110px] opacity-12"
-              style={{ backgroundColor: current.accentColor }}
-            />
-
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2 pb-2">
-              {/* Left: Clean Apple-Style Project Card */}
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center pt-1 pb-1">
+              {/* Left: Project Summary Card */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-white/12 p-6 bg-white/[0.03] backdrop-blur-md relative overflow-hidden">
+                <div className="rounded-2xl border border-white/12 p-4 sm:p-6 bg-white/[0.03] relative overflow-hidden">
                   <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#a1a1a6]">
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: current.accentColor }}
                       />
-                      {current.reelNumber} OF {projects.length}
+                      #{current.reelNumber} OF {projects.length}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-white/[0.06] text-[#e5e5ea]">{current.date}</span>
                   </div>
 
-                  <div className="mt-8 mb-6">
-                    <div className="inline-block font-mono-tech text-[10px] tracking-[0.2em] px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.05] text-[#d1d1d6] mb-3">
+                  <div className="mt-4 sm:mt-7 mb-4 sm:mb-6">
+                    <div className="inline-block font-mono-tech text-[10px] tracking-[0.18em] px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.05] text-[#d1d1d6] mb-2.5">
                       {current.badgeText}
                     </div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f5f5f7] leading-tight">
+                    <h3 className="font-display text-xl sm:text-3xl font-extrabold text-[#f5f5f7] leading-tight">
                       {current.title}
                     </h3>
-                    <p className="mt-2 text-xs font-mono-tech uppercase tracking-wider text-[#8e8e93]">
+                    <p className="mt-1.5 text-[11px] sm:text-xs font-mono-tech uppercase tracking-wider text-[#8e8e93]">
                       {current.genre}
                     </p>
                   </div>
 
-                  {/* Direct 1-Click Links */}
-                  <div className="pt-4 border-t border-white/10 flex flex-wrap gap-2.5">
+                  {/* Direct Labeled Action Buttons (clearly labeled on mobile too!) */}
+                  <div className="pt-3.5 border-t border-white/10 flex flex-wrap gap-2">
                     {current.liveUrl && (
                       <a
                         href={current.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={current.liveLabel || 'Launch Live App'}
-                        title={current.liveLabel || 'Launch Live App'}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] p-2.5 sm:px-4 sm:py-2 text-xs font-semibold text-[#08080b] hover:bg-white transition-transform hover:scale-[1.02]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 py-2 text-xs font-semibold text-[#08080b] hover:bg-white transition-transform hover:scale-[1.02]"
                       >
-                        <span className="hidden sm:inline">{current.liveLabel || 'Launch Live App'}</span>
-                        <ExternalLink className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                        <span>{current.liveLabel || 'Live Demo'}</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     )}
                     <a
                       href={current.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label="GitHub Repository"
-                      title="GitHub Repository"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.04] p-2.5 sm:px-4 sm:py-2 text-xs font-medium text-[#f5f5f7] hover:bg-white/10 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-[#f5f5f7] hover:bg-white/10 transition-colors"
                     >
-                      <GitHubIcon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                      <span className="hidden sm:inline">GitHub</span>
-                      <ExternalLink className="hidden sm:inline h-3 w-3 opacity-70" />
+                      <GitHubIcon className="h-3.5 w-3.5" />
+                      <span>GitHub</span>
+                      <ExternalLink className="h-3 w-3 opacity-70" />
                     </a>
                   </div>
                 </div>
               </div>
 
-              {/* Right: Narrative, Architecture & Tech Stack */}
-              <div className="lg:col-span-7 space-y-5">
+              {/* Right: Narrative, Breakdown & Stack */}
+              <div className="lg:col-span-7 space-y-4 sm:space-y-5">
                 <div>
-                  <div className="font-mono-tech text-xs text-[#d1d1d6] tracking-wider uppercase">
+                  <div className="font-mono-tech text-[11px] sm:text-xs text-[#d1d1d6] tracking-wider uppercase">
                     {current.tagline}
                   </div>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#b4b4ba] leading-relaxed">
+                  <p className="mt-2 text-xs sm:text-base text-[#b4b4ba] leading-relaxed">
                     {current.narrative}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#8e8e93]">
+                  <div className="font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-wider text-[#8e8e93]">
                     TECHNICAL BREAKDOWN
                   </div>
                   {current.architecture.map((point) => (
                     <div
                       key={point}
-                      className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-sm text-[#e5e5ea]"
+                      className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 text-xs sm:text-sm text-[#e5e5ea]"
                     >
                       <span
                         className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
@@ -221,11 +212,11 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                   ))}
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   {current.techStack.map((tech) => (
                     <span
                       key={tech}
-                      className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/12 text-[#d1d1d6]"
+                      className="font-mono-tech text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/12 text-[#d1d1d6]"
                     >
                       {tech}
                     </span>
@@ -235,17 +226,17 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                 <div className="flex items-center justify-between pt-3 border-t border-white/10">
                   <button
                     onClick={() => selectReel((safeIdx - 1 + projects.length) % projects.length)}
-                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono-tech text-[#e5e5ea] hover:bg-white/10"
+                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono-tech text-[#e5e5ea] hover:bg-white/10"
                   >
                     <ChevronLeft className="h-4 w-4" />
-                    <span>Previous</span>
+                    <span>Prev</span>
                   </button>
                   <span className="font-mono-tech text-xs text-[#8e8e93]">
                     {safeIdx + 1} / {projects.length}
                   </span>
                   <button
                     onClick={() => selectReel((safeIdx + 1) % projects.length)}
-                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
+                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-4 w-4" />
@@ -260,7 +251,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
             {projects.map((reel, idx) => (
               <div
                 key={reel.reelNumber}
-                className="cinema-card rounded-2xl p-5 flex flex-col justify-between hover:border-white/30 transition-all"
+                className="cinema-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:border-white/30 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between font-mono-tech text-[10px] text-[#a1a1a6]">
@@ -269,13 +260,13 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                         className="h-1.5 w-1.5 rounded-full"
                         style={{ backgroundColor: reel.accentColor }}
                       />
-                      {reel.reelNumber} • {reel.date}
+                      #{reel.reelNumber} • {reel.date}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-white/[0.05] text-[#d1d1d6]">{reel.badgeText}</span>
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#f5f5f7]">{reel.title}</h3>
+                  <h3 className="mt-2 font-display text-base sm:text-lg font-bold text-[#f5f5f7]">{reel.title}</h3>
                   <p className="mt-1 text-xs text-[#d1d1d6]">{reel.tagline}</p>
-                  <p className="mt-2.5 text-xs text-[#98989d] leading-relaxed">{reel.narrative}</p>
+                  <p className="mt-2 text-xs text-[#98989d] leading-relaxed">{reel.narrative}</p>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -286,7 +277,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                     }}
                     className="cursor-pointer text-xs font-mono-tech text-[#e5e5ea] hover:underline"
                   >
-                    Inspect Project →
+                    Inspect →
                   </button>
                   <div className="flex items-center gap-2">
                     {reel.liveUrl && (
@@ -294,22 +285,20 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                         href={reel.liveUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={reel.liveLabel || 'Live Demo'}
-                        title={reel.liveLabel || 'Live Demo'}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] p-2 sm:px-2.5 sm:py-1 text-[11px] font-semibold text-[#08080b]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-3 py-1.5 text-[11px] font-semibold text-[#08080b]"
                       >
-                        <span className="hidden sm:inline">Live</span> <ExternalLink className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                        <span>Live</span>
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                     <a
                       href={reel.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label="GitHub Code"
-                      title="GitHub Code"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/[0.04] p-2 sm:px-2.5 sm:py-1 text-[11px] text-[#f5f5f7] hover:bg-white/10"
+                      className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1.5 text-[11px] text-[#f5f5f7] hover:bg-white/10"
                     >
-                      <span className="hidden sm:inline">Code</span> <GitHubIcon className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                      <span>Code</span>
+                      <GitHubIcon className="h-3 w-3" />
                     </a>
                   </div>
                 </div>

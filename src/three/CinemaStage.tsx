@@ -383,9 +383,10 @@ export function CinemaStage({
     const camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.1, 140);
     camera.position.set(0, 0.4, 12.2);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const isMobileViewport = window.innerWidth < 768;
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMobileViewport, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport ? 1.25 : 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
@@ -941,7 +942,10 @@ export function CinemaStage({
         coneMat.color.set(cfg.keyLightColor);
         rimLight.color.set(cfg.rimLightColor);
         beaconMat.color.set(cfg.keyLightColor);
-        pGeo.setDrawRange(0, Math.max(50, Math.min(maxParticles, cfg.particleCount)));
+        const effectiveParticles = isMobileViewport
+          ? Math.min(260, cfg.particleCount)
+          : Math.max(50, Math.min(maxParticles, cfg.particleCount));
+        pGeo.setDrawRange(0, effectiveParticles);
 
         const cA = new THREE.Color(cfg.particleColorA);
         const cB = new THREE.Color(cfg.particleColorB);
@@ -1292,15 +1296,19 @@ export function CinemaStage({
         squadron.forEach((plane, i) => {
           const localMorph = smoothstep(0.02 + i * 0.025, 0.18 + i * 0.03, p);
 
-          const baseScale2D = 0.45;
-          const thickness = lerp(0.08, 1.0, localMorph);
-          plane.bodyGroup.scale.set(
-            lerp(baseScale2D, 1.0, localMorph),
-            thickness,
-            lerp(baseScale2D, 1.0, localMorph)
-          );
+        const baseScale2D = isMobileViewport ? 0.38 : 0.45;
+        const thickness = lerp(0.12, 1.0, localMorph);
+        plane.bodyGroup.scale.set(
+          lerp(baseScale2D, 1.0, localMorph),
+          thickness,
+          lerp(baseScale2D, 1.0, localMorph)
+        );
 
-          (plane.wireframeOverlay.material as THREE.LineBasicMaterial).opacity = lerp(0.92, 0.05, localMorph);
+        (plane.wireframeOverlay.material as THREE.LineBasicMaterial).opacity = lerp(
+          isMobileViewport ? 1.0 : 0.92,
+          0.05,
+          localMorph
+        );
 
           const propSpeed = lerp(0.025, 0.68, localMorph) * cfg.flightSpeed;
           plane.propeller.rotation.z += propSpeed;
@@ -1322,9 +1330,9 @@ export function CinemaStage({
           const swayY = Math.cos(t * 1.05 + plane.phase) * 0.26 + Math.sin(t * 2.4 + plane.phase) * 0.04;
 
           const pos3D = new THREE.Vector3(
-            plane.baseOffset.x * 1.28 - diveArc * 2.1 + swayX + mouse.x * 0.85,
-            lerp(0.25, -1.5, runwayCruise) + diveArc * 1.35 + victoryClimb * 7.6 + swayY - mouse.y * 0.55,
-            camera.position.z - 8.6 + plane.baseOffset.z * 1.15 - victoryClimb * 7.5
+            plane.baseOffset.x * (isMobileViewport ? 0.85 : 1.28) - diveArc * (isMobileViewport ? 1.2 : 2.1) + swayX + mouse.x * 0.85,
+            lerp(0.25, isMobileViewport ? 1.25 : -1.5, runwayCruise) + diveArc * 1.1 + victoryClimb * 7.6 + swayY - mouse.y * 0.55,
+            camera.position.z - (isMobileViewport ? 10.8 : 8.6) + plane.baseOffset.z * 1.15 - victoryClimb * 7.5
           );
 
           nextPos.lerpVectors(pos2D, pos3D, localMorph);
