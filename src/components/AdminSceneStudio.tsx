@@ -378,12 +378,14 @@ export function AdminSceneStudio({
 
   return (
     <div
-      data-lenis-prevent="true"
-      className="fixed inset-0 z-50 flex items-center justify-end bg-black/65 backdrop-blur-sm p-2.5 sm:p-5 overscroll-contain"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center sm:justify-end bg-black/65 backdrop-blur-sm p-2.5 sm:p-5 overscroll-contain"
     >
       <div
         data-lenis-prevent="true"
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#111217]/96 p-4 sm:p-6 shadow-2xl space-y-5"
+        className="w-full max-w-xl max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y rounded-2xl border border-white/15 bg-[#111217]/96 p-4 sm:p-6 shadow-2xl space-y-5"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3">

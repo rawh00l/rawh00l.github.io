@@ -32,6 +32,8 @@ const SECTION_IDS = ['act-1', 'act-2', 'act-3', 'act-apps', 'act-4', 'act-5'];
 export function App() {
   const scrollProgressRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
+  const adminOpenRef = useRef(false);
+  const savedScrollYRef = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [currentAct, setCurrentAct] = useState(0);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
@@ -116,6 +118,7 @@ export function App() {
     let tick: ((time: number) => void) | null = null;
 
     const updateProgress = () => {
+      if (adminOpenRef.current) return;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
       scrollProgressRef.current = progress;
@@ -186,22 +189,40 @@ export function App() {
     };
   }, []);
 
-  // Lock background page scroll & Lenis whenever Admin modal is open (runs after Lenis init)
+  // Bulletproof scroll lock on desktop & mobile while Admin modal is open
   useEffect(() => {
+    adminOpenRef.current = adminOpen;
     if (adminOpen) {
       setAutoTourActive(false);
+      savedScrollYRef.current = window.scrollY;
       lenisRef.current?.stop();
       document.documentElement.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${savedScrollYRef.current}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
       document.body.style.overflow = 'hidden';
     } else {
-      lenisRef.current?.start();
+      const restoreY = savedScrollYRef.current;
       document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
       document.body.style.overflow = '';
+      if (restoreY > 0) {
+        window.scrollTo(0, restoreY);
+      }
+      lenisRef.current?.start();
     }
     return () => {
-      lenisRef.current?.start();
       document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
       document.body.style.overflow = '';
+      lenisRef.current?.start();
     };
   }, [adminOpen]);
 
