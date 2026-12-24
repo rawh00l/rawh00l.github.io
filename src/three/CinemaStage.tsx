@@ -469,9 +469,9 @@ export function CinemaStage({
     const colA = new THREE.Color(configRef.current.particleColorA);
     const colB = new THREE.Color(configRef.current.particleColorB);
     for (let i = 0; i < maxParticles; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 34;
-      pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 58 - 10;
+      pPos[i * 3] = (Math.random() - 0.5) * 48;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 28;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 68 - 12;
       pSeeds[i] = Math.random();
       const c = pSeeds[i] > 0.35 ? colA : colB;
       pCol[i * 3] = c.r;
@@ -566,7 +566,7 @@ export function CinemaStage({
       })
     );
     orbitalGroup.add(coreWire, coreGlass);
-    const ringGeo = new THREE.TorusGeometry(2.15, 0.018, 10, 72);
+    const ringGeo = new THREE.TorusGeometry(3.4, 0.018, 10, 80);
     const orbitRingA = new THREE.Mesh(
       ringGeo,
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 })
@@ -602,10 +602,10 @@ export function CinemaStage({
     const orreryScene = createDetailedSolarSystem(scene, deviceProfile.textureSize);
     const orreryGroup = orreryScene.group;
 
-    // Entity Group D: Topographic Cyber Wave Terrain (2D CAD Plane -> 3D Multi-Harmonic Undulating Surface)
+    // Entity Group D: Topographic Cyber Wave Terrain spanning full viewport width
     const waveGroup = new THREE.Group();
     scene.add(waveGroup);
-    const waveGeo = new THREE.PlaneGeometry(18, 14, 38, 30);
+    const waveGeo = new THREE.PlaneGeometry(30, 22, 44, 34);
     const waveMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       wireframe: true,
@@ -734,8 +734,8 @@ export function CinemaStage({
     );
     portalGroup.add(portalMandala);
     const mirrorShards: THREE.Mesh[] = [];
-    const shardGeo = new THREE.OctahedronGeometry(0.24, 0);
-    for (let m = 0; m < 10; m++) {
+    const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
+    for (let m = 0; m < 16; m++) {
       const shard = new THREE.Mesh(
         shardGeo,
         new THREE.MeshPhysicalMaterial({
@@ -747,8 +747,9 @@ export function CinemaStage({
           opacity: 0.55,
         })
       );
-      const ang = (m / 10) * Math.PI * 2;
-      shard.position.set(Math.cos(ang) * 2.1, Math.sin(ang) * 2.1, (m % 3 - 1) * 0.9);
+      const ang = (m / 16) * Math.PI * 2;
+      const rad = 2.6 + (m % 3) * 1.4;
+      shard.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.72, (m % 3 - 1) * 1.2);
       portalGroup.add(shard);
       mirrorShards.push(shard);
     }
@@ -762,9 +763,9 @@ export function CinemaStage({
         color: q % 3 === 0 ? 0xf43f5e : q % 3 === 1 ? 0x38bdf8 : 0xfbbf24,
         wireframe: q % 2 === 0,
         transparent: true,
-        opacity: 0.48,
+        opacity: 0.44,
       });
-      const qMesh = new THREE.Mesh(new THREE.TorusGeometry(1.65 + (q % 2) * 0.25, 0.025, 8, 36), qMat);
+      const qMesh = new THREE.Mesh(new THREE.TorusGeometry(2.65 + (q % 3) * 0.55, 0.025, 8, 42), qMat);
       qMesh.position.z = -q * 1.4;
       quantumGroup.add(qMesh);
       quantumRings.push(qMesh);
@@ -940,25 +941,25 @@ export function CinemaStage({
     const uruMetalMat = new THREE.MeshStandardMaterial({
       map: uruTextures.map,
       emissiveMap: uruTextures.emissiveMap,
-      color: 0xe2e8f0,
-      emissive: 0xfde047,
-      emissiveIntensity: 0.85,
+      color: 0x94a3b8,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.35,
       metalness: 0.94,
-      roughness: 0.16,
+      roughness: 0.22,
     });
     const uruGoldGlowMat = new THREE.MeshStandardMaterial({
-      color: 0xfde047,
-      emissive: 0xfacc15,
-      emissiveIntensity: 1.55,
-      metalness: 0.65,
-      roughness: 0.18,
+      color: 0xf59e0b,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.65,
+      metalness: 0.72,
+      roughness: 0.24,
     });
     const odinBlueMat = new THREE.MeshStandardMaterial({
-      color: 0xbae6fd,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 1.65,
-      metalness: 0.4,
-      roughness: 0.15,
+      color: 0x7dd3fc,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.85,
+      metalness: 0.5,
+      roughness: 0.2,
     });
 
     // Organic S-curved Groot living wood core shaft + dual intertwined helical vines
@@ -1100,23 +1101,23 @@ export function CinemaStage({
     const thorBolts: ThorVolumetricBolt[] = [];
     const unitCylGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, false);
     const boltCoreMat = new THREE.MeshBasicMaterial({
-      color: 0xfffef2,
+      color: 0xfffbeb,
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.82,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const boltGlowGoldMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
+      color: 0xfbbf24,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const boltGlowAmberMat = new THREE.MeshBasicMaterial({
-      color: 0xfbbf24,
+      color: 0xf59e0b,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.18,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -1510,64 +1511,65 @@ export function CinemaStage({
         const thunderSurge = Math.pow(Math.max(0, Math.sin(surgeCycle * Math.PI)), 6);
         const intensityBoost = clamp01(scrollImpact * 0.85 + thunderSurge * 0.9);
 
-        // Dynamic point-light lightning flash illuminating Stormbreaker & Iron Man contrast rings
-        const flashFlicker = Math.sin(elapsed * 42 * speed) * 0.5 + 0.5;
-        thorFlashLight.intensity = lerp(0.8, 7.5, intensityBoost * (0.55 + 0.45 * flashFlicker));
+        // Subtle realistic lightning illumination on dark steel Uru & armor
+        const flashFlicker = Math.sin(elapsed * 32 * speed) * 0.5 + 0.5;
+        thorFlashLight.intensity = lerp(0.5, 2.8, intensityBoost * (0.5 + 0.5 * flashFlicker));
 
-        // Bifrost sky pillar: compact glow inside FIG 01 in 2D, erupts skyward into a celestial beam in 3D
+        // Subtle translucent Bifrost beam — atmospheric mist shaft instead of neon wash
         const skyRise = smoothstep(0.02, 0.3, morph3D);
-        const beamVis = lerp(0.06, 0.72, morph3D) + scrollImpact * 0.42;
-        bifrostBeamInnerMat.opacity = clamp01(0.34 * beamVis + intensityBoost * 0.22);
-        bifrostBeamMidMat.opacity = clamp01(0.24 * beamVis + intensityBoost * 0.2);
-        bifrostBeamOuterMat.opacity = clamp01(0.14 * beamVis + intensityBoost * 0.16);
-        bifrostBeamPrismMat.opacity = clamp01(0.08 * beamVis + scrollImpact * 0.14);
-        const beamScaleXZ = lerp(0.38, 1.0, morph3D) + intensityBoost * 0.24;
+        const beamVis = lerp(0.04, 0.42, morph3D) + scrollImpact * 0.24;
+        bifrostBeamInnerMat.opacity = clamp01(0.16 * beamVis + intensityBoost * 0.1);
+        bifrostBeamMidMat.opacity = clamp01(0.12 * beamVis + intensityBoost * 0.08);
+        bifrostBeamOuterMat.opacity = clamp01(0.07 * beamVis + intensityBoost * 0.06);
+        bifrostBeamPrismMat.opacity = clamp01(0.05 * beamVis + scrollImpact * 0.07);
+        const beamScaleXZ = lerp(0.38, 1.0, morph3D) + intensityBoost * 0.16;
         bifrostBeamGroup.scale.set(beamScaleXZ, lerp(0.12, 1.0, skyRise), beamScaleXZ);
-        bifrostBeamGroup.rotation.y = elapsed * 1.4 * speed;
+        bifrostBeamGroup.rotation.y = elapsed * 1.1 * speed;
 
         beamStreaks.forEach((streak, sIdx) => {
-          const drop = ((elapsed * 4.8 * speed + sIdx * 1.37) % 10.5);
+          const drop = ((elapsed * 4.4 * speed + sIdx * 1.37) % 10.5);
           streak.position.y = 8.5 - drop;
           streak.visible = morph3D > 0.14;
         });
 
-        // Bifrost Ground Rune Seal & Shockwave Ring
-        bifrostSealGroup.position.y = lerp(-0.35, -1.18, morph3D);
+        // Bifrost Ground Rune Seal & Subtle Expanding Shockwave
+        bifrostSealGroup.position.y = lerp(-0.35, -1.25, morph3D);
         bifrostSealGroup.rotation.x = lerp(0, -Math.PI * 0.44, morph3D);
-        sealRing1.rotation.z = elapsed * 1.1 * speed;
-        sealRing2.rotation.z = -elapsed * 0.85 * speed;
-        sealRing3.rotation.z = elapsed * 0.55 * speed;
-        sealRing4.rotation.z = -elapsed * 0.4 * speed;
-        sealMatPrimary.opacity = lerp(0.5, 0.95, morph3D) * (0.75 + 0.25 * intensityBoost);
+        bifrostSealGroup.scale.setScalar(lerp(0.85, 1.65, morph3D));
+        sealRing1.rotation.z = elapsed * 0.9 * speed;
+        sealRing2.rotation.z = -elapsed * 0.7 * speed;
+        sealRing3.rotation.z = elapsed * 0.45 * speed;
+        sealRing4.rotation.z = -elapsed * 0.35 * speed;
+        sealMatPrimary.opacity = lerp(0.32, 0.56, morph3D) * (0.75 + 0.25 * intensityBoost);
 
-        const shockScale = 0.35 + surgeCycle * 3.1;
+        const shockScale = 0.4 + surgeCycle * 4.2;
         thorShockwave.scale.setScalar(shockScale);
-        shockwaveMat.opacity = morph3D * (1 - surgeCycle) * (0.78 * thunderSurge + 0.22);
+        shockwaveMat.opacity = morph3D * (1 - surgeCycle) * (0.36 * thunderSurge + 0.1);
 
-        // Stormbreaker drops from sky during scroll transition and slams upright into the rune core
+        // Stormbreaker drops cleanly and reveals realistic cold Uru metal + warm amber runes
         const diveArc = Math.sin(clamp01(morph3D * 1.15) * Math.PI);
         stormbreakerGroup.scale.setScalar(lerp(1.12, 1.45, morph3D));
         stormbreakerGroup.position.set(
           0,
-          lerp(0.08, -0.05, morph3D) + diveArc * 1.45 + Math.sin(elapsed * 2.2 * speed) * 0.05 * morph3D,
+          lerp(0.08, -0.05, morph3D) + diveArc * 1.45 + Math.sin(elapsed * 2.0 * speed) * 0.05 * morph3D,
           lerp(0, 0.42, morph3D)
         );
         stormbreakerGroup.rotation.x = lerp(0.0, 0.22, morph3D) + diveArc * 0.5;
-        stormbreakerGroup.rotation.y = lerp(0.15, Math.PI * 2 + mouse.x * 0.4, morph3D) + elapsed * 0.35 * morph3D;
-        stormbreakerGroup.rotation.z = lerp(-0.32, -0.18 + Math.sin(elapsed * 1.6) * 0.06, morph3D);
-        uruGoldGlowMat.emissiveIntensity = 1.15 + intensityBoost * 2.5;
-        uruMetalMat.emissiveIntensity = 0.45 + intensityBoost * 1.45;
-        odinBlueMat.emissiveIntensity = 1.25 + intensityBoost * 2.2;
+        stormbreakerGroup.rotation.y = lerp(0.15, Math.PI * 2 + mouse.x * 0.45, morph3D) + elapsed * 0.3 * morph3D;
+        stormbreakerGroup.rotation.z = lerp(-0.32, -0.18 + Math.sin(elapsed * 1.5) * 0.06, morph3D);
+        uruGoldGlowMat.emissiveIntensity = 0.52 + intensityBoost * 0.85;
+        uruMetalMat.emissiveIntensity = 0.2 + intensityBoost * 0.5;
+        odinBlueMat.emissiveIntensity = 0.65 + intensityBoost * 0.9;
 
-        // Aura Farming: Norse Runic Seal & Nidavellir Star Halo spin behind Stormbreaker
-        thorAuraMandala.rotation.z = -elapsed * 0.42 * speed;
-        thorAuraMandala.scale.setScalar(lerp(0.65, 1.15 + intensityBoost * 0.24, morph3D));
-        (thorAuraMandala.material as THREE.MeshBasicMaterial).opacity = lerp(0.35, 0.84, morph3D);
-        nidavellirStarHalo.scale.setScalar(lerp(0.55, 1.1 + intensityBoost * 0.35, morph3D));
-        (nidavellirStarHalo.material as THREE.MeshBasicMaterial).opacity = lerp(0.25, 0.72, morph3D);
+        // Subtle Asgardian Aura Mandala
+        thorAuraMandala.rotation.z = -elapsed * 0.32 * speed;
+        thorAuraMandala.scale.setScalar(lerp(0.65, 1.35 + intensityBoost * 0.18, morph3D));
+        (thorAuraMandala.material as THREE.MeshBasicMaterial).opacity = lerp(0.22, 0.44, morph3D);
+        nidavellirStarHalo.scale.setScalar(lerp(0.55, 1.25 + intensityBoost * 0.2, morph3D));
+        (nidavellirStarHalo.material as THREE.MeshBasicMaterial).opacity = lerp(0.15, 0.34, morph3D);
 
-        // Volumetric Forked Golden Lightning Bolts
-        const flickerTick = Math.floor(elapsed * 24 * speed);
+        // Crisp Forked Lightning arcing wide across the entire 3D space canvas
+        const flickerTick = Math.floor(elapsed * 20 * speed);
         const visibleBoltCap = isMobileViewport ? 10 : totalBolts;
 
         thorBolts.forEach((bolt, bIdx) => {
@@ -1580,8 +1582,8 @@ export function CinemaStage({
             return;
           }
 
-          const rotAng = bolt.angle + elapsed * (bolt.kind === 'sky' ? 0.65 : 1.05) * speed;
-          const jitterAmp = lerp(0.12, 0.34, morph3D) * (1 + intensityBoost * 0.65);
+          const rotAng = bolt.angle + elapsed * (bolt.kind === 'sky' ? 0.55 : 0.85) * speed;
+          const jitterAmp = lerp(0.1, 0.42, morph3D) * (1 + intensityBoost * 0.45);
 
           let startX = 0;
           let startY = 0.45;
@@ -1591,33 +1593,32 @@ export function CinemaStage({
           let endZ = 0;
 
           if (bolt.kind === 'sky') {
-            startX = Math.cos(rotAng) * 0.65 * morph3D;
-            startY = lerp(1.6, 5.2, morph3D);
-            startZ = Math.sin(rotAng) * 0.55 * morph3D;
-            endX = Math.cos(rotAng + 0.3) * 0.2;
+            startX = Math.cos(rotAng) * 1.45 * morph3D;
+            startY = lerp(1.6, 6.4, morph3D);
+            startZ = Math.sin(rotAng) * 1.15 * morph3D;
+            endX = Math.cos(rotAng + 0.3) * 0.25;
             endY = stormbreakerGroup.position.y + 0.42;
             endZ = 0.1 * morph3D;
           } else if (bolt.kind === 'radial') {
-            const rad = lerp(1.15, 2.25, morph3D) + intensityBoost * 0.35;
+            const rad = lerp(1.15, 5.4, morph3D) + intensityBoost * 0.65;
             startX = 0.08;
             startY = stormbreakerGroup.position.y + 0.45;
             startZ = 0.1 * morph3D;
             endX = Math.cos(rotAng) * rad;
-            endY = lerp(Math.sin(rotAng) * 0.95, -1.1 + Math.sin(bolt.phase + elapsed * 3) * 0.45, morph3D);
-            endZ = Math.sin(rotAng) * rad * morph3D;
+            endY = lerp(Math.sin(rotAng) * 0.95, -1.2 + Math.sin(bolt.phase + elapsed * 2.5) * 1.4, morph3D);
+            endZ = Math.sin(rotAng) * rad * 0.65 * morph3D;
           } else {
-            // Secondary jagged sub-forks branching from mid-storm to Iron Man perimeter
-            const radStart = lerp(0.45, 0.85, morph3D);
-            const radEnd = lerp(1.25, 2.05, morph3D);
+            const radStart = lerp(0.55, 1.5, morph3D);
+            const radEnd = lerp(1.25, 6.2, morph3D);
             startX = Math.cos(rotAng) * radStart;
-            startY = lerp(0.3, 1.4, morph3D);
+            startY = lerp(0.3, 1.6, morph3D);
             startZ = Math.sin(rotAng) * radStart * morph3D;
-            endX = Math.cos(rotAng + 0.48) * radEnd;
-            endY = lerp(Math.sin(rotAng + 0.4) * 1.1, -0.35 + Math.cos(bolt.phase) * 0.8, morph3D);
-            endZ = Math.sin(rotAng + 0.48) * radEnd * morph3D;
+            endX = Math.cos(rotAng + 0.45) * radEnd;
+            endY = lerp(Math.sin(rotAng + 0.4) * 1.1, -0.45 + Math.cos(bolt.phase) * 2.2, morph3D);
+            endZ = Math.sin(rotAng + 0.45) * radEnd * 0.6 * morph3D;
           }
 
-          const thicknessScale = (bolt.kind === 'fork' ? 0.65 : 1.0) * lerp(0.6, 1.15 + intensityBoost * 0.45, morph3D);
+          const thicknessScale = (bolt.kind === 'fork' ? 0.58 : 0.85) * lerp(0.55, 0.95 + intensityBoost * 0.25, morph3D);
 
           for (let s = 0; s < segsPerBolt; s++) {
             const seg = bolt.segments[s];
@@ -1655,17 +1656,18 @@ export function CinemaStage({
 
             seg.core.position.copy(_boltMid);
             seg.core.quaternion.setFromUnitVectors(_boltUp, _boltDir);
-            seg.core.scale.set(0.016 * thicknessScale, segLen, 0.016 * thicknessScale);
+            seg.core.scale.set(0.011 * thicknessScale, segLen, 0.011 * thicknessScale);
 
             seg.glow.position.copy(_boltMid);
             seg.glow.quaternion.copy(seg.core.quaternion);
-            seg.glow.scale.set(0.058 * thicknessScale, segLen, 0.058 * thicknessScale);
+            seg.glow.scale.set(0.028 * thicknessScale, segLen, 0.028 * thicknessScale);
           }
         });
 
-        // Contrasting Iron Man Mark-85 Crimson & Cyan Perimeter Rings
+        // Wide Iron Man Mark-85 Perimeter Contrast Rings framing the full viewport
+        ironManContrastGroup.scale.setScalar(lerp(0.85, 1.85, morph3D));
         ironManContrastGroup.rotation.x = lerp(0, 0.45 + Math.sin(elapsed * 0.8) * 0.25, morph3D);
-        ironManContrastGroup.rotation.y = lerp(0, elapsed * 0.9 * speed, morph3D);
+        ironManContrastGroup.rotation.y = lerp(0, elapsed * 0.65 * speed, morph3D);
         ironCrimsonRing.rotation.z = elapsed * 0.55 * speed;
         ironCyanArcRing.rotation.z = -elapsed * 1.15 * speed;
         ironCyanArcRing.rotation.x = lerp(0, Math.cos(elapsed * 1.1) * 0.35, morph3D);
@@ -1767,7 +1769,7 @@ export function CinemaStage({
       }
 
       if (showOrbital) {
-        const orbScale = lerp(0.55, 1.0, morph3D);
+        const orbScale = lerp(0.36, 1.15, morph3D);
         orbitalGroup.scale.setScalar(orbScale);
         orbitalGroup.position.lerpVectors(
           figWorldCenter,
@@ -1781,7 +1783,7 @@ export function CinemaStage({
         orbitRingB.rotation.z = -elapsed * 0.35 * cfg.flightSpeed;
         satNodes.forEach((n, idx) => {
           const a = elapsed * (0.6 + idx * 0.1) * cfg.flightSpeed + idx * ((Math.PI * 2) / 6);
-          n.position.set(Math.cos(a) * 2.15, Math.sin(a * 1.3) * 0.85, Math.sin(a) * 2.15);
+          n.position.set(Math.cos(a) * 3.4, Math.sin(a * 1.3) * 1.15, Math.sin(a) * 3.4);
           n.lookAt(0, 0, 0);
         });
       }

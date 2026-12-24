@@ -206,7 +206,7 @@ export function createDetailedSolarSystem(scene: THREE.Scene, textureSize: numbe
   });
   addPlanet({ orbitR: 2.15, size: 0.24, kind: 'jupiter', orbitSpeed: 0.62, spinSpeed: 1.65, tilt: 0.05 });
   addPlanet({
-    orbitR: 2.85,
+    orbitR: 2.95,
     size: 0.2,
     kind: 'saturn',
     orbitSpeed: 0.42,
@@ -214,15 +214,25 @@ export function createDetailedSolarSystem(scene: THREE.Scene, textureSize: numbe
     tilt: 0.46,
     ring: true,
   });
+  addPlanet({
+    orbitR: 4.15,
+    size: 0.15,
+    kind: 'earth',
+    orbitSpeed: 0.28,
+    spinSpeed: 1.1,
+    tilt: 0.52,
+    hasAtmosphere: true,
+  });
 
-  // Asteroid belt between Mars (0.95) and Earth/Jupiter (~1.78)
-  const beltCount = 360;
+  // Asteroid belt + wide outer Kuiper Stardust Field spanning full screen space
+  const beltCount = 620;
   const beltPos = new Float32Array(beltCount * 3);
   for (let a = 0; a < beltCount; a++) {
-    const ang = (a / beltCount) * Math.PI * 2 + Math.sin(a * 3.1) * 0.15;
-    const rad = 1.76 + (Math.sin(a * 7.7) * 0.12);
+    const ang = (a / beltCount) * Math.PI * 2 + Math.sin(a * 3.1) * 0.25;
+    const isKuiper = a > 300;
+    const rad = isKuiper ? 4.8 + ((a % 47) / 47) * 4.2 : 1.76 + Math.sin(a * 7.7) * 0.14;
     beltPos[a * 3] = Math.cos(ang) * rad;
-    beltPos[a * 3 + 1] = Math.cos(a * 5.3) * 0.055;
+    beltPos[a * 3 + 1] = Math.cos(a * 5.3) * (isKuiper ? 0.22 : 0.06);
     beltPos[a * 3 + 2] = Math.sin(ang) * rad;
   }
   const beltGeo = new THREE.BufferGeometry();

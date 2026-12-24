@@ -1,11 +1,8 @@
 import * as THREE from 'three';
 import {
-  createBlackPantherMaskPlateTexture,
   createJarvisBlueprintPlateTexture,
   createRadialGlowTexture,
   createSoftParticleTexture,
-  createSpiderManSwingPlateTexture,
-  createVishnuCosmicSilhouetteTexture,
 } from './proceduralTextures';
 
 function clamp01(v: number): number {
@@ -33,53 +30,53 @@ export interface HeroSceneHandle {
 }
 
 /**
- * 1. LORD VISHNU COSMIC ENTITY (STATIC+3D) & HYPER-DETAILED 3D SUDARSHAN CHAKRA
- * High-res backlit Nitesh Tiwari Ramayana cosmic Vishnu silhouette art plate looming across
- * deep space with 3D volumetric god-rays, orbited by a metallic 3D golden Sudarshan Chakra.
+ * 1. COSMIC SUDARSHAN CHAKRA & PURE 3D VEDIC SPACE ARCHITECTURE
+ * Zero 2D stickers — colossal sculpted 3D Multi-Tiered Cosmic Padma (Lotus), interlocking
+ * Sri Yantra sacred geometry spanning full screen space, galactic nebula particles, subtle
+ * volumetric god-rays, and foreground metallic golden Sudarshan Chakra.
  */
 export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
   scene.add(group);
 
-  const plateSize = Math.min(1024, Math.max(512, textureSize * 2));
-  const vishnuArtTex = createVishnuCosmicSilhouetteTexture(plateSize);
   const auraTex = createRadialGlowTexture(
-    'rgba(255, 250, 210, 0.95)',
-    'rgba(96, 165, 250, 0.48)',
-    'rgba(29, 78, 216, 0.04)',
+    'rgba(255, 248, 200, 0.72)',
+    'rgba(59, 130, 246, 0.34)',
+    'rgba(15, 23, 42, 0.0)',
     textureSize
   );
   const goldHaloTex = createRadialGlowTexture(
-    'rgba(254, 249, 195, 0.98)',
-    'rgba(251, 191, 36, 0.58)',
-    'rgba(245, 158, 11, 0.0)',
+    'rgba(254, 243, 199, 0.85)',
+    'rgba(245, 158, 11, 0.36)',
+    'rgba(234, 88, 12, 0.0)',
     textureSize
   );
 
-  // A. Deep-space colossal Vishnu Static+3D layered silhouette plane + Volumetric 3D God-Rays
-  const titanGroup = new THREE.Group();
-  group.add(titanGroup);
+  // A. Deep-Space Colossal 3D Cosmic Temple Mandala + 36-Petal Sculpted 3D Lotus
+  const cosmosBackGroup = new THREE.Group();
+  group.add(cosmosBackGroup);
 
   const backlightPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.6, 7.6),
+    new THREE.PlaneGeometry(14, 14),
     new THREE.MeshBasicMaterial({
       map: auraTex,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.7,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
     })
   );
-  backlightPlane.position.set(0, 0.4, -0.8);
-  titanGroup.add(backlightPlane);
+  backlightPlane.position.set(0, 0, -2.5);
+  cosmosBackGroup.add(backlightPlane);
 
+  // Subtle Wide Volumetric Cosmic Rays spanning screen
   const godRaysGroup = new THREE.Group();
-  godRaysGroup.position.set(0, 0.45, -0.65);
+  godRaysGroup.position.set(0, 0, -2.2);
   const rayMatGold = new THREE.MeshBasicMaterial({
     color: 0xfde68a,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.075,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -87,46 +84,120 @@ export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number)
   const rayMatBlue = new THREE.MeshBasicMaterial({
     color: 0x60a5fa,
     transparent: true,
-    opacity: 0.13,
+    opacity: 0.085,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const rayShapeGeo = new THREE.PlaneGeometry(0.42, 6.4);
-  rayShapeGeo.translate(0, 3.2, 0);
+  const rayShapeGeo = new THREE.PlaneGeometry(0.45, 11.5);
+  rayShapeGeo.translate(0, 5.75, 0);
   for (let i = 0; i < 20; i++) {
     const ray = new THREE.Mesh(rayShapeGeo, i % 2 === 0 ? rayMatGold : rayMatBlue);
     ray.rotation.z = (i / 20) * Math.PI * 2;
-    ray.scale.x = 0.55 + (i % 3) * 0.4;
     godRaysGroup.add(ray);
   }
-  titanGroup.add(godRaysGroup);
+  cosmosBackGroup.add(godRaysGroup);
 
-  const silhouettePlate = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.6, 5.6),
-    new THREE.MeshBasicMaterial({
-      map: vishnuArtTex,
+  // Giant 3D Sri Yantra Interlocking Golden Geometric Rings spanning full space
+  const yantraGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0xb45309,
+    emissiveIntensity: 0.45,
+    metalness: 0.88,
+    roughness: 0.22,
+  });
+  const sapphMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1d4ed8,
+    emissive: 0x1e40af,
+    emissiveIntensity: 0.45,
+    metalness: 0.4,
+    roughness: 0.16,
+    clearcoat: 1.0,
+    transparent: true,
+    opacity: 0.82,
+  });
+
+  const yantraOuterRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.025, 10, 96), yantraGoldMat);
+  const yantraTriA = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.35, 3), yantraGoldMat);
+  const yantraTriB = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.35, 3), sapphMat);
+  yantraTriB.rotation.z = Math.PI;
+  const yantraOuterOrbital = new THREE.Mesh(
+    new THREE.TorusGeometry(6.8, 0.018, 8, 96),
+    new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.32 })
+  );
+  cosmosBackGroup.add(yantraOuterRing, yantraTriA, yantraTriB, yantraOuterOrbital);
+
+  // 3D Sculpted Multi-Tiered Cosmic Padma (Lotus Petals opening in 3D space)
+  const petalShape = new THREE.Shape();
+  petalShape.moveTo(0, 0);
+  petalShape.quadraticCurveTo(-0.38, 0.85, 0, 1.85);
+  petalShape.quadraticCurveTo(0.38, 0.85, 0, 0);
+  const cosmicPetalGeo = new THREE.ExtrudeGeometry(petalShape, {
+    depth: 0.04,
+    bevelEnabled: true,
+    bevelSize: 0.02,
+    bevelThickness: 0.02,
+  });
+
+  const lotusBackRing = new THREE.Group();
+  for (let p = 0; p < 16; p++) {
+    const a = (p / 16) * Math.PI * 2;
+    const petal = new THREE.Mesh(cosmicPetalGeo, p % 2 === 0 ? sapphMat : yantraGoldMat);
+    petal.position.set(Math.cos(a) * 1.9, Math.sin(a) * 1.9, -0.5);
+    petal.rotation.z = a - Math.PI * 0.5;
+    petal.rotation.x = 0.28;
+    lotusBackRing.add(petal);
+  }
+  cosmosBackGroup.add(lotusBackRing);
+
+  // Wide Galactic Space Nebula Spiral filling periphery
+  const nebCount = 420;
+  const nebPos = new Float32Array(nebCount * 3);
+  const nebCol = new Float32Array(nebCount * 3);
+  const cGold = new THREE.Color(0xfde68a);
+  const cBlue = new THREE.Color(0x60a5fa);
+  for (let i = 0; i < nebCount; i++) {
+    const t = i / nebCount;
+    const ang = t * Math.PI * 10 + (i % 3) * 2.1;
+    const rad = 1.6 + t * 8.2;
+    nebPos[i * 3] = Math.cos(ang) * rad;
+    nebPos[i * 3 + 1] = Math.sin(ang) * rad * 0.65 + Math.sin(i * 4.1) * 0.4;
+    nebPos[i * 3 + 2] = (Math.cos(i * 2.7) * 2.8) - 1.5;
+    const mix = i % 2 === 0 ? cGold : cBlue;
+    nebCol[i * 3] = mix.r;
+    nebCol[i * 3 + 1] = mix.g;
+    nebCol[i * 3 + 2] = mix.b;
+  }
+  const nebGeo = new THREE.BufferGeometry();
+  nebGeo.setAttribute('position', new THREE.BufferAttribute(nebPos, 3));
+  nebGeo.setAttribute('color', new THREE.BufferAttribute(nebCol, 3));
+  const galaxySpiral = new THREE.Points(
+    nebGeo,
+    new THREE.PointsMaterial({
+      size: 0.14,
+      map: createSoftParticleTexture(64),
+      vertexColors: true,
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.68,
+      blending: THREE.AdditiveBlending,
       depthWrite: false,
-      side: THREE.DoubleSide,
     })
   );
-  titanGroup.add(silhouettePlate);
+  cosmosBackGroup.add(galaxySpiral);
 
-  // B. Foreground High-Detail Pure-3D Realistic Sudarshan Chakra
+  // B. Foreground High-Detail 3D Metallic Golden Sudarshan Chakra
   const chakraGroup = new THREE.Group();
   group.add(chakraGroup);
 
-  const chakraLight = new THREE.PointLight(0xfbbf24, 3.4, 20);
+  const chakraLight = new THREE.PointLight(0xfbbf24, 2.4, 22);
   chakraGroup.add(chakraLight);
 
   const chakraGlowBackdrop = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.6, 3.6),
+    new THREE.PlaneGeometry(3.2, 3.2),
     new THREE.MeshBasicMaterial({
       map: goldHaloTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.52,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -136,27 +207,27 @@ export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number)
   chakraGroup.add(chakraGlowBackdrop);
 
   const suryaCoreMat = new THREE.MeshStandardMaterial({
-    color: 0xfffbeb,
-    emissive: 0xfbbf24,
-    emissiveIntensity: 1.9,
-    metalness: 0.3,
-    roughness: 0.1,
+    color: 0xfef3c7,
+    emissive: 0xd97706,
+    emissiveIntensity: 1.25,
+    metalness: 0.4,
+    roughness: 0.15,
   });
-  const suryaCore = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 24), suryaCoreMat);
+  const suryaCore = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 24), suryaCoreMat);
   chakraGroup.add(suryaCore);
 
   const chakraGoldHeavyMat = new THREE.MeshStandardMaterial({
-    color: 0xfcd34d,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.85,
+    color: 0xfacc15,
+    emissive: 0xb45309,
+    emissiveIntensity: 0.55,
     metalness: 0.94,
     roughness: 0.14,
   });
 
   const outerChakraHub = new THREE.Group();
   chakraGroup.add(outerChakraHub);
-  outerChakraHub.add(new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.045, 12, 72), chakraGoldHeavyMat));
-  outerChakraHub.add(new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.025, 10, 64), chakraGoldHeavyMat));
+  outerChakraHub.add(new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.048, 14, 72), chakraGoldHeavyMat));
+  outerChakraHub.add(new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.026, 10, 64), chakraGoldHeavyMat));
 
   const bladeShape = new THREE.Shape();
   bladeShape.moveTo(-0.07, 0);
@@ -183,11 +254,11 @@ export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number)
 
   const innerLotusHub = new THREE.Group();
   chakraGroup.add(innerLotusHub);
-  const lotusPetalShape = new THREE.Shape();
-  lotusPetalShape.moveTo(0, 0);
-  lotusPetalShape.quadraticCurveTo(-0.11, 0.22, 0, 0.42);
-  lotusPetalShape.quadraticCurveTo(0.11, 0.22, 0, 0);
-  const lotusPetalGeo = new THREE.ExtrudeGeometry(lotusPetalShape, {
+  const innerPetalShape = new THREE.Shape();
+  innerPetalShape.moveTo(0, 0);
+  innerPetalShape.quadraticCurveTo(-0.11, 0.22, 0, 0.42);
+  innerPetalShape.quadraticCurveTo(0.11, 0.22, 0, 0);
+  const innerPetalGeo = new THREE.ExtrudeGeometry(innerPetalShape, {
     depth: 0.02,
     bevelEnabled: true,
     bevelSize: 0.008,
@@ -195,154 +266,189 @@ export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number)
   });
   for (let l = 0; l < 12; l++) {
     const ang = (l / 12) * Math.PI * 2;
-    const petal = new THREE.Mesh(lotusPetalGeo, l % 2 === 0 ? chakraGoldHeavyMat : suryaCoreMat);
+    const petal = new THREE.Mesh(innerPetalGeo, l % 2 === 0 ? chakraGoldHeavyMat : suryaCoreMat);
     petal.position.set(Math.cos(ang) * 0.36, Math.sin(ang) * 0.36, 0.03);
     petal.rotation.z = ang - Math.PI * 0.5;
     innerLotusHub.add(petal);
   }
 
-  const sparkCount = 96;
-  const sparkPos = new Float32Array(sparkCount * 3);
-  for (let s = 0; s < sparkCount; s++) {
-    const a = (s / sparkCount) * Math.PI * 2;
-    const rad = 1.48 + Math.sin(s * 5.3) * 0.16;
-    sparkPos[s * 3] = Math.cos(a) * rad;
-    sparkPos[s * 3 + 1] = Math.sin(a) * rad;
-    sparkPos[s * 3 + 2] = Math.cos(s * 3.1) * 0.08;
-  }
-  const sparkGeo = new THREE.BufferGeometry();
-  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-  const chakraSparks = new THREE.Points(
-    sparkGeo,
-    new THREE.PointsMaterial({
-      color: 0xfef08a,
-      map: createSoftParticleTexture(64),
-      size: 0.14,
-      transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    })
-  );
-  chakraGroup.add(chakraSparks);
-
   return {
     group,
-    update: ({ elapsed, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ, isMobile }) => {
-      const titanTarget = new THREE.Vector3(
-        mouse.x * 0.45,
-        -mouse.y * 0.18 - 0.15,
-        cameraZ - 15.2
+    update: ({ elapsed, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ, detailScale, isMobile }) => {
+      cosmosBackGroup.position.lerpVectors(
+        figWorldCenter,
+        new THREE.Vector3(mouse.x * 0.55, -mouse.y * 0.3, cameraZ - 13.5),
+        morph3D
       );
-      titanGroup.position.lerpVectors(figWorldCenter, titanTarget, morph3D);
-      titanGroup.scale.setScalar(lerp(0.28, isMobile ? 2.15 : 2.8, morph3D));
-      titanGroup.rotation.y = lerp(0, mouse.x * 0.15, morph3D);
-      godRaysGroup.rotation.z = elapsed * 0.085 * speed;
+      cosmosBackGroup.scale.setScalar(lerp(0.24, isMobile ? 0.92 : 1.15, morph3D));
+      cosmosBackGroup.rotation.y = lerp(0, mouse.x * 0.14, morph3D);
+      cosmosBackGroup.rotation.x = lerp(0, -mouse.y * 0.1, morph3D);
 
-      const auraPulse = 0.88 + Math.sin(elapsed * 1.4 * speed) * 0.14 + Math.min(0.25, scrollVel * 1.2);
-      backlightPlane.scale.setScalar(auraPulse);
-      rayMatGold.opacity = lerp(0.06, 0.16, morph3D) + Math.min(0.1, scrollVel * 0.8);
-      rayMatBlue.opacity = lerp(0.05, 0.15, morph3D);
+      yantraOuterRing.rotation.z = elapsed * 0.08 * speed;
+      yantraTriA.rotation.z = elapsed * 0.18 * speed;
+      yantraTriB.rotation.z = Math.PI - elapsed * 0.14 * speed;
+      yantraOuterOrbital.rotation.x = Math.sin(elapsed * 0.35) * 0.35 * morph3D;
+      yantraOuterOrbital.rotation.y = elapsed * 0.12 * speed;
+      lotusBackRing.rotation.z = -elapsed * 0.12 * speed;
+      godRaysGroup.rotation.z = elapsed * 0.06 * speed;
+      nebGeo.setDrawRange(0, Math.floor(nebCount * detailScale));
+      galaxySpiral.rotation.z = elapsed * 0.05 * speed;
 
       const chakraTarget = new THREE.Vector3(
-        lerp(0, isMobile ? 0.65 : 1.55, morph3D) + mouse.x * 0.95,
-        lerp(0, 0.32, morph3D) - mouse.y * 0.45,
+        mouse.x * 0.95,
+        -mouse.y * 0.42,
         cameraZ - 7.8
       );
-      chakraGroup.position.lerpVectors(figWorldCenter.clone().add(new THREE.Vector3(0, 0.12, 0.2)), chakraTarget, morph3D);
-      chakraGroup.scale.setScalar(lerp(0.36, isMobile ? 0.92 : 1.15, morph3D));
-      chakraGroup.rotation.y = lerp(0, mouse.x * 0.32 - 0.2, morph3D);
-      chakraGroup.rotation.x = lerp(0, -mouse.y * 0.2 + 0.12, morph3D);
+      chakraGroup.position.lerpVectors(figWorldCenter.clone().add(new THREE.Vector3(0, 0, 0.2)), chakraTarget, morph3D);
+      chakraGroup.scale.setScalar(lerp(0.38, isMobile ? 0.92 : 1.12, morph3D));
+      chakraGroup.rotation.y = lerp(0, mouse.x * 0.32, morph3D);
+      chakraGroup.rotation.x = lerp(0, -mouse.y * 0.22, morph3D);
 
-      const spinRate = speed * (1 + Math.min(1.8, scrollVel * 6));
-      outerChakraHub.rotation.z = elapsed * 2.1 * spinRate;
-      innerLotusHub.rotation.z = -elapsed * 1.05 * spinRate;
-      chakraSparks.rotation.z = elapsed * 2.8 * spinRate;
-      chakraLight.intensity = lerp(1.2, 4.5, morph3D) + Math.sin(elapsed * 4) * 0.4;
+      const spinRate = speed * (1 + Math.min(1.6, scrollVel * 5));
+      outerChakraHub.rotation.z = elapsed * 1.95 * spinRate;
+      innerLotusHub.rotation.z = -elapsed * 1.0 * spinRate;
+      chakraLight.intensity = lerp(1.0, 2.8, morph3D);
     },
   };
 }
 
 /**
- * 2. WAKANDA VIBRANIUM SAND & RESPONSIVE BLACK PANTHER SILHOUETTE (STATIC+3D)
- * Razor-sharp painted Black Panther mask/necklace silhouette art plate rising behind
- * an interactive 3D Vibranium Sand ocean & 3D kinetic shockwave + claw slash arcs.
+ * 2. WAKANDA VIBRANIUM SAND & SCULPTED 3D FACETED PANTHER TOTEM (FULL-SPACE, ZERO STICKERS)
+ * Wall-to-wall 28x18 Vibranium Sand wave ocean, flanking 3D kinetic Vibranium monolith pillars,
+ * and an angular low-poly faceted obsidian 3D Panther Crest tracking the cursor.
  */
-export function createWakandaPantherScene(scene: THREE.Scene, textureSize: number): HeroSceneHandle {
+export function createWakandaPantherScene(scene: THREE.Scene, _textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
   scene.add(group);
 
-  // 3D Interactive Vibranium Sand Waves
-  const vibGeo = new THREE.PlaneGeometry(18, 13, 46, 36);
+  // Full-Space 3D Interactive Vibranium Sand Waves (wall-to-wall 28x18 grid!)
+  const vibGeo = new THREE.PlaneGeometry(28, 18, 56, 38);
   const vibMat = new THREE.PointsMaterial({
     color: 0xc084fc,
     map: createSoftParticleTexture(64),
-    size: 0.135,
+    size: 0.145,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.85,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const vibPoints = new THREE.Points(vibGeo, vibMat);
   group.add(vibPoints);
 
-  // Static+3D Responsive Black Panther Background Silhouette Plate + 3D Kinetic FX
-  const pantherGroup = new THREE.Group();
-  group.add(pantherGroup);
+  // Peripheral 3D Vibranium Obelisk Spires along left/right flanks for full-screen depth
+  const spireGroup = new THREE.Group();
+  group.add(spireGroup);
+  const spireMat = new THREE.MeshStandardMaterial({
+    color: 0x0f0b1c,
+    emissive: 0x7e22ce,
+    emissiveIntensity: 0.55,
+    metalness: 0.82,
+    roughness: 0.25,
+  });
+  const spires: { mesh: THREE.Mesh; baseH: number; phase: number }[] = [];
+  for (let i = 0; i < 10; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const baseH = 1.6 + (i % 3) * 0.75;
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, baseH, 6), spireMat);
+    spire.position.set(side * (3.6 + (i % 3) * 1.45), -0.9, -2.5 - Math.floor(i / 2) * 2.2);
+    spireGroup.add(spire);
+    spires.push({ mesh: spire, baseH, phase: i * 1.1 });
+  }
 
-  const plateSize = Math.min(1024, Math.max(512, textureSize * 2));
-  const pantherPlate = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.4, 5.4),
-    new THREE.MeshBasicMaterial({
-      map: createBlackPantherMaskPlateTexture(plateSize),
-      transparent: true,
-      opacity: 0.96,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    })
+  // Faceted Sculptural 3D Obsidian Panther Totem Crest (chiseled low-poly metal planes, NO spheres!)
+  const totemGroup = new THREE.Group();
+  group.add(totemGroup);
+
+  const obsidianMat = new THREE.MeshStandardMaterial({
+    color: 0x090812,
+    emissive: 0x3b0764,
+    emissiveIntensity: 0.35,
+    metalness: 0.88,
+    roughness: 0.22,
+    flatShading: true,
+  });
+  const vibGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xf3e8ff,
+    emissive: 0xa855f7,
+    emissiveIntensity: 1.35,
+    metalness: 0.5,
+    roughness: 0.15,
+  });
+
+  // Faceted angular panther mask extrusion
+  const helmShape = new THREE.Shape();
+  helmShape.moveTo(0, 0.52);
+  helmShape.lineTo(0.28, 0.62);
+  helmShape.lineTo(0.54, 1.05); // sharp right ear
+  helmShape.lineTo(0.52, 0.35);
+  helmShape.lineTo(0.46, -0.22);
+  helmShape.lineTo(0.24, -0.68);
+  helmShape.lineTo(0, -0.82); // pointed chin
+  helmShape.lineTo(-0.24, -0.68);
+  helmShape.lineTo(-0.46, -0.22);
+  helmShape.lineTo(-0.52, 0.35);
+  helmShape.lineTo(-0.54, 1.05); // sharp left ear
+  helmShape.lineTo(-0.28, 0.62);
+  helmShape.closePath();
+
+  const helmMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(helmShape, {
+      depth: 0.34,
+      bevelEnabled: true,
+      bevelThickness: 0.12,
+      bevelSize: 0.1,
+      bevelSegments: 2,
+    }),
+    obsidianMat
   );
-  pantherGroup.add(pantherPlate);
+  helmMesh.geometry.center();
+  totemGroup.add(helmMesh);
 
-  // 3D Violet Kinetic Shockwave Ring expanding from Panther chest
+  // Glowing Slanted Panther Eyes + Necklace Claws around totem neck
+  const eyeShape = new THREE.Shape();
+  eyeShape.moveTo(-0.14, 0.02);
+  eyeShape.lineTo(0.11, -0.05);
+  eyeShape.lineTo(0.15, 0.01);
+  eyeShape.lineTo(-0.08, 0.08);
+  eyeShape.closePath();
+  const eyeGeo = new THREE.ShapeGeometry(eyeShape);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf5d0fe });
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+  eyeL.position.set(-0.22, 0.06, 0.3);
+  const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+  eyeR.scale.x = -1;
+  eyeR.position.set(0.22, 0.06, 0.3);
+  totemGroup.add(eyeL, eyeR);
+
+  for (let i = -3; i <= 3; i++) {
+    const a = i * 0.24;
+    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.24, 4), vibGlowMat);
+    claw.position.set(Math.sin(a) * 0.68, -0.95 + (1 - Math.cos(a)) * 0.35, 0.18);
+    claw.rotation.z = -a * 0.7 + Math.PI;
+    totemGroup.add(claw);
+  }
+
+  // 3D Violet Kinetic Shockwave Ring
   const kineticWaveMat = new THREE.MeshBasicMaterial({
-    color: 0xe879f9,
+    color: 0xd8b4fe,
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const kineticWave = new THREE.Mesh(new THREE.RingGeometry(0.82, 0.95, 48), kineticWaveMat);
-  kineticWave.position.set(0, -0.08, 0.35);
-  pantherGroup.add(kineticWave);
-
-  // 3D Glowing Vibranium Claw Slash Arcs
-  const clawArcGroup = new THREE.Group();
-  clawArcGroup.position.set(0, -0.1, 0.45);
-  const slashMat = new THREE.MeshBasicMaterial({
-    color: 0xf5d0fe,
-    transparent: true,
-    opacity: 0.65,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  for (let s = -1; s <= 1; s++) {
-    const slash = new THREE.Mesh(new THREE.TorusGeometry(1.55 + s * 0.14, 0.014, 6, 36, Math.PI * 0.45), slashMat);
-    slash.rotation.z = Math.PI * 0.28 + s * 0.04;
-    clawArcGroup.add(slash);
-  }
-  pantherGroup.add(clawArcGroup);
+  const kineticWave = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.08, 56), kineticWaveMat);
+  totemGroup.add(kineticWave);
 
   let energyCharge = 0;
 
   return {
     group,
     update: ({ elapsed, dt, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ, isMobile }) => {
-      vibPoints.scale.setScalar(lerp(0.22, 1.08, morph3D));
+      vibPoints.scale.setScalar(lerp(0.16, 1.0, morph3D));
       vibPoints.position.lerpVectors(
-        figWorldCenter.clone().add(new THREE.Vector3(0, -0.24, 0)),
-        new THREE.Vector3(0, -1.72, cameraZ - 9.2),
+        figWorldCenter.clone().add(new THREE.Vector3(0, -0.22, 0)),
+        new THREE.Vector3(0, -1.75, cameraZ - 10.5),
         morph3D
       );
       vibPoints.rotation.x = lerp(0, -Math.PI / 2.55, morph3D);
@@ -351,68 +457,71 @@ export function createWakandaPantherScene(scene: THREE.Scene, textureSize: numbe
       for (let i = 0; i < vAttr.count; i++) {
         const x = vAttr.getX(i);
         const y = vAttr.getY(i);
-        const dist = Math.hypot(x - mouse.x * 4.5, y + mouse.y * 3.5);
+        const dist = Math.hypot(x - mouse.x * 6, y + mouse.y * 4);
         const ripple =
-          Math.sin(dist * 1.15 - elapsed * 3.1 * speed) * 0.62 +
-          Math.cos(x * 0.45 + elapsed * 1.2) * 0.35;
+          Math.sin(dist * 0.95 - elapsed * 2.9 * speed) * 0.68 +
+          Math.cos(x * 0.35 + elapsed * 1.1) * 0.35;
         vAttr.setZ(i, ripple * lerp(0.03, 1.05, morph3D));
       }
       vAttr.needsUpdate = true;
 
-      const impulse = Math.hypot(mouse.x, mouse.y) * 0.28 + scrollVel * 8.0;
-      energyCharge = clamp01(lerp(energyCharge, clamp01(0.32 + impulse), dt * 4.5));
+      spireGroup.visible = morph3D > 0.1;
+      spireGroup.position.z = cameraZ - 8.5;
+      spires.forEach((sp) => {
+        const s = 0.75 + Math.sin(elapsed * 2.4 * speed + sp.phase) * 0.28 + Math.min(0.4, scrollVel * 1.5);
+        sp.mesh.scale.y = s * morph3D;
+      });
 
-      const pantherTarget = new THREE.Vector3(
-        mouse.x * 0.65,
-        -mouse.y * 0.25 + 0.05 + Math.sin(elapsed * 1.5 * speed) * 0.08,
-        cameraZ - 12.6
-      );
-      pantherGroup.position.lerpVectors(
-        figWorldCenter.clone().add(new THREE.Vector3(0, 0.16, 0.18)),
-        pantherTarget,
+      const impulse = Math.hypot(mouse.x, mouse.y) * 0.28 + scrollVel * 8.0;
+      energyCharge = clamp01(lerp(energyCharge, clamp01(0.25 + impulse), dt * 4.5));
+
+      totemGroup.position.lerpVectors(
+        figWorldCenter.clone().add(new THREE.Vector3(0, 0.12, 0.18)),
+        new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.28 + 0.35, cameraZ - 10.2),
         morph3D
       );
-      pantherGroup.scale.setScalar(lerp(0.28, isMobile ? 1.45 : 1.95, morph3D));
-      pantherGroup.rotation.y = lerp(mouse.x * 0.12, mouse.x * 0.28, morph3D);
-      pantherGroup.rotation.x = lerp(-mouse.y * 0.08, -mouse.y * 0.16, morph3D);
+      totemGroup.scale.setScalar(lerp(0.42, isMobile ? 1.15 : 1.55, morph3D));
+      totemGroup.rotation.y = lerp(0, mouse.x * 0.36, morph3D);
+      totemGroup.rotation.x = lerp(0, -mouse.y * 0.22, morph3D);
 
-      clawArcGroup.rotation.z = Math.sin(elapsed * 1.8 * speed) * 0.18 * morph3D;
-      slashMat.opacity = morph3D * (0.25 + energyCharge * 0.65);
-
+      vibGlowMat.emissiveIntensity = 0.9 + energyCharge * 1.8;
       const shockCycle = (elapsed * 0.65 * speed) % 1;
-      kineticWave.scale.setScalar(0.55 + shockCycle * 2.9);
-      kineticWaveMat.opacity = morph3D * (1 - shockCycle) * (0.28 + energyCharge * 0.58);
+      kineticWave.scale.setScalar(0.6 + shockCycle * 3.8);
+      kineticWaveMat.opacity = morph3D * (1 - shockCycle) * (0.2 + energyCharge * 0.45);
     },
   };
 }
 
 /**
- * 3. SONY / SPIDER-VERSE WEB-SWINGING (STATIC+3D)
- * Dynamic painted Spider-Man swinging silhouette art plate banking fluidly through
- * a 3D midnight city skyline canyon with illuminated window columns & taut 3D web cable.
+ * 3. REAL 3D ARTICULATED SPIDER & FULL-SPACE WEB ARCHITECTURAL CANYON
+ * Zero stickers — genuine 3D metallic-chitin Arachnid Spider with 8 articulated 3-joint
+ * legs executing an alternating tetrapod gait steered by screen movement & cursor across
+ * a full-viewport 3D tensile silk web spanning edge-to-edge.
  */
-export function createSpiderManScene(scene: THREE.Scene, textureSize: number): HeroSceneHandle {
+export function createSpiderManScene(scene: THREE.Scene, _textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
   scene.add(group);
 
-  // Radial Web Matrix Backdrop
+  // Full-Space Architectural Web Lattice (edge-to-edge web silk stretching across the 3D scene)
   const webMatrixGroup = new THREE.Group();
   group.add(webMatrixGroup);
+
   const webRings: THREE.Line[] = [];
-  const webSpokes = 12;
-  for (let r = 1; r <= 5; r++) {
-    const rad = r * 0.44;
+  const webSpokes = 14;
+  for (let r = 1; r <= 7; r++) {
+    const rad = r * 0.85;
     const pts: THREE.Vector3[] = [];
     for (let s = 0; s <= webSpokes; s++) {
       const a = (s / webSpokes) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a) * rad, Math.sin(a) * rad, 0));
+      const sag = Math.sin(s * 3.0) * 0.08 * r;
+      pts.push(new THREE.Vector3(Math.cos(a) * rad, Math.sin(a) * rad, sag - r * 0.22));
     }
     const wLine = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({
-        color: r % 2 === 0 ? 0xef4444 : 0xe2e8f0,
+        color: r % 2 === 0 ? 0xe11d48 : 0x94a3b8,
         transparent: true,
-        opacity: 0.42,
+        opacity: r > 5 ? 0.24 : 0.42,
       })
     );
     webMatrixGroup.add(wLine);
@@ -423,127 +532,203 @@ export function createSpiderManScene(scene: THREE.Scene, textureSize: number): H
     webMatrixGroup.add(
       new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(Math.cos(a) * 2.4, Math.sin(a) * 2.4, -0.45),
+          new THREE.Vector3(0, 0, 0.2),
+          new THREE.Vector3(Math.cos(a) * 9.5, Math.sin(a) * 9.5, -2.8),
         ]),
-        new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.36 })
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28 })
       )
     );
   }
 
-  // 3D Skyline Canyon Silhouettes with glowing vertical window light trims
-  const skylineGroup = new THREE.Group();
-  group.add(skylineGroup);
-  const buildingMat = new THREE.MeshStandardMaterial({
-    color: 0x070914,
-    emissive: 0x1e1b4b,
-    emissiveIntensity: 0.28,
-    metalness: 0.65,
-    roughness: 0.38,
+  // Real 3D Articulated Arachnid Spider (Obsidian & Crimson Metallic Chitin)
+  const spiderRig = new THREE.Group();
+  group.add(spiderRig);
+
+  const chitinDarkMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b0c12,
+    emissive: 0x1e1b2e,
+    emissiveIntensity: 0.25,
+    metalness: 0.72,
+    roughness: 0.22,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.12,
   });
-  const winStripMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.65 });
-  const cityBuildings: THREE.Group[] = [];
-  for (let b = 0; b < 14; b++) {
-    const tower = new THREE.Group();
-    const side = b % 2 === 0 ? -1 : 1;
-    const h = 4.8 + (b % 4) * 2.2;
-    const bMesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, 1.4), buildingMat);
-    const winStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, h * 0.8, 0.05), winStripMat);
-    winStrip.position.set(side * -0.68, 0, 0.45);
-    tower.add(bMesh, winStrip);
-    tower.position.set(side * (3.2 + (b % 3) * 0.9), -2.5 + h * 0.35, -3.5 - b * 1.9);
-    skylineGroup.add(tower);
-    cityBuildings.push(tower);
+  const chitinRedMat = new THREE.MeshPhysicalMaterial({
+    color: 0xb91c1c,
+    emissive: 0x7f1d1d,
+    emissiveIntensity: 0.45,
+    metalness: 0.65,
+    roughness: 0.22,
+    clearcoat: 0.9,
+  });
+  const fangMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
+
+  // Abdomen (posterior teardrop chitin + crimson hourglass/spine crest)
+  const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 18), chitinDarkMat);
+  abdomen.scale.set(0.92, 0.85, 1.38);
+  abdomen.position.set(0, 0.12, -0.58);
+  const crimsonSpine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.48), chitinRedMat);
+  crimsonSpine.position.set(0, 0.48, -0.56);
+  spiderRig.add(abdomen, crimsonSpine);
+
+  // Cephalothorax (carapace + 6 glowing crimson eye cluster + chelicerae fangs)
+  const thorax = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 16), chitinDarkMat);
+  thorax.scale.set(0.98, 0.72, 1.05);
+  thorax.position.set(0, 0.04, 0.14);
+  spiderRig.add(thorax);
+
+  const eyeSizes = [
+    [-0.08, 0.12, 0.42, 0.036],
+    [0.08, 0.12, 0.42, 0.036],
+    [-0.16, 0.14, 0.37, 0.022],
+    [0.16, 0.14, 0.37, 0.022],
+    [-0.04, 0.18, 0.41, 0.02],
+    [0.04, 0.18, 0.41, 0.02],
+  ];
+  for (const [ex, ey, ez, er] of eyeSizes) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(er, 8, 8), fangMat);
+    eye.position.set(ex, ey, ez);
+    spiderRig.add(eye);
   }
 
-  // Crisp High-Res Static+3D Swinging Silhouette Plate (replaces primitive limbs!)
-  const plateSize = Math.min(1024, Math.max(512, textureSize * 2));
-  const spideyPlate = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshBasicMaterial({
-      map: createSpiderManSwingPlateTexture(plateSize),
-      transparent: true,
-      opacity: 0.98,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    })
-  );
-  group.add(spideyPlate);
+  for (const side of [-1, 1]) {
+    const fang = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.18, 6), chitinRedMat);
+    fang.position.set(side * 0.08, -0.06, 0.46);
+    fang.rotation.x = Math.PI * 0.68;
+    spiderRig.add(fang);
+  }
 
-  // Taut 3D Glowing Web Line anchored from top hand of art plate to overhead skyscraper
-  const webPts = new Float32Array(6);
-  const webLineGeo = new THREE.BufferGeometry();
-  webLineGeo.setAttribute('position', new THREE.BufferAttribute(webPts, 3));
-  const tautWebLine = new THREE.Line(
-    webLineGeo,
-    new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 })
-  );
-  group.add(tautWebLine);
+  // 8 Articulated 3-Segment Legs (Coxa yaw -> Femur pitch up -> Tibia pitch down to claw tip)
+  interface ArachnidLeg {
+    coxaPivot: THREE.Group;
+    femurPivot: THREE.Group;
+    tibiaPivot: THREE.Group;
+    side: -1 | 1;
+    baseYaw: number;
+    phaseOffset: number; // Alternating tetrapod gait: group A = 0, group B = Math.PI
+  }
+  const legs: ArachnidLeg[] = [];
+  const legConfig: Array<{ z: number; baseYaw: number; lenScale: number }> = [
+    { z: 0.28, baseYaw: 0.58, lenScale: 1.08 },
+    { z: 0.18, baseYaw: 0.18, lenScale: 1.0 },
+    { z: 0.08, baseYaw: -0.24, lenScale: 1.02 },
+    { z: -0.02, baseYaw: -0.68, lenScale: 1.16 },
+  ];
 
-  const handOffsetLocal = new THREE.Vector3(0.25, 0.96, 0);
-  const handWorld = new THREE.Vector3();
-  const anchorWorld = new THREE.Vector3();
+  const femurGeoBase = new THREE.CylinderGeometry(0.036, 0.026, 0.68, 8);
+  femurGeoBase.rotateZ(-Math.PI * 0.5);
+  femurGeoBase.translate(0.34, 0, 0);
+
+  const tibiaGeoBase = new THREE.CylinderGeometry(0.026, 0.01, 0.92, 8);
+  tibiaGeoBase.rotateZ(-Math.PI * 0.5);
+  tibiaGeoBase.translate(0.46, 0, 0);
+
+  for (const side of [-1, 1] as const) {
+    legConfig.forEach((cfg, idx) => {
+      const coxaPivot = new THREE.Group();
+      coxaPivot.position.set(side * 0.22, 0.04, cfg.z);
+      coxaPivot.scale.setScalar(cfg.lenScale);
+
+      const jointSphere = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), chitinRedMat);
+      const femurPivot = new THREE.Group();
+      const femurMesh = new THREE.Mesh(femurGeoBase, chitinDarkMat);
+
+      const kneeJoint = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), chitinRedMat);
+      const tibiaPivot = new THREE.Group();
+      tibiaPivot.position.set(0.68, 0, 0);
+      const tibiaMesh = new THREE.Mesh(tibiaGeoBase, chitinDarkMat);
+
+      tibiaPivot.add(kneeJoint, tibiaMesh);
+      femurPivot.add(jointSphere, femurMesh, tibiaPivot);
+      coxaPivot.add(femurPivot);
+      spiderRig.add(coxaPivot);
+
+      const isGroupA = (idx + (side === 1 ? 1 : 0)) % 2 === 0;
+      legs.push({
+        coxaPivot,
+        femurPivot,
+        tibiaPivot,
+        side,
+        baseYaw: cfg.baseYaw,
+        phaseOffset: isGroupA ? 0 : Math.PI,
+      });
+    });
+  }
+
+  // Dragline Silk Thread anchored up into space behind the spider
+  const dragLinePts = new Float32Array(6);
+  const dragLineGeo = new THREE.BufferGeometry();
+  dragLineGeo.setAttribute('position', new THREE.BufferAttribute(dragLinePts, 3));
+  const dragLine = new THREE.Line(
+    dragLineGeo,
+    new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.72 })
+  );
+  group.add(dragLine);
+
+  let gaitCycle = 0;
 
   return {
     group,
-    update: ({ elapsed, morph3D, speed, mouse, figWorldCenter, cameraZ }) => {
+    update: ({ elapsed, dt, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ, isMobile }) => {
       webMatrixGroup.position.lerpVectors(
         figWorldCenter,
-        new THREE.Vector3(mouse.x * 0.4, -mouse.y * 0.25, cameraZ - 10.5),
+        new THREE.Vector3(mouse.x * 0.45, -mouse.y * 0.25, cameraZ - 11.2),
         morph3D
       );
-      webMatrixGroup.scale.setScalar(lerp(0.46, 1.35, morph3D));
-      webMatrixGroup.rotation.y = lerp(0, mouse.x * 0.22, morph3D);
-      webRings.forEach((ring, idx) => {
-        ring.position.z = lerp(0, -idx * 0.34 * Math.sin(elapsed * 0.7 + idx), morph3D);
-      });
+      webMatrixGroup.scale.setScalar(lerp(0.32, isMobile ? 0.9 : 1.15, morph3D));
+      webMatrixGroup.rotation.y = lerp(0, mouse.x * 0.2, morph3D);
+      webMatrixGroup.rotation.x = lerp(0, -mouse.y * 0.14, morph3D);
 
-      skylineGroup.visible = morph3D > 0.05;
-      skylineGroup.position.z = cameraZ - 8.0;
-      cityBuildings.forEach((tower, idx) => {
-        const zRush = ((elapsed * 4.5 * speed + idx * 1.9) % 26) - 24;
-        tower.position.z = zRush;
-      });
+      // Crawl speed responds directly to screen scroll movement & cursor motion!
+      const crawlEnergy = 0.65 + scrollVel * 11.0 + Math.hypot(mouse.x, mouse.y) * 0.55;
+      gaitCycle += dt * crawlEnergy * 5.2 * speed;
 
-      const swingTheta = Math.sin(elapsed * 1.45 * speed) * 1.05;
-      const swingY = -Math.cos(swingTheta * 0.7) * 0.7 + 0.35;
-      const swingX = Math.sin(swingTheta) * 1.75;
-      const angularVel = Math.cos(elapsed * 1.45 * speed);
+      // Spider cruises diagonally across the full 3D space canvas as user scrolls/steers!
+      const wanderX = Math.sin(elapsed * 0.42 * speed) * 2.4 + mouse.x * 1.9;
+      const wanderY = Math.cos(elapsed * 0.55 * speed) * 1.25 - mouse.y * 1.05;
+      const spider3DPos = new THREE.Vector3(wanderX, wanderY, cameraZ - 7.8 + Math.sin(elapsed * 0.7) * 0.65);
 
-      const figAnchor = figWorldCenter.clone().add(new THREE.Vector3(0, -0.05, 0.24));
-      const worldSwingPos = new THREE.Vector3(
-        swingX * morph3D + mouse.x * 0.75,
-        swingY * morph3D - mouse.y * 0.32,
-        cameraZ - 7.3 + Math.cos(elapsed * 1.45 * speed) * 0.45 * morph3D
-      );
-      spideyPlate.position.lerpVectors(figAnchor, worldSwingPos, morph3D);
-      spideyPlate.scale.setScalar(lerp(0.46, 1.25, morph3D));
-      spideyPlate.rotation.z = lerp(0, -swingTheta * 0.34 - angularVel * 0.14, morph3D);
-      spideyPlate.rotation.y = lerp(0, mouse.x * 0.28 + angularVel * 0.22, morph3D);
+      spiderRig.position.lerpVectors(figWorldCenter.clone().add(new THREE.Vector3(0, 0, 0.22)), spider3DPos, morph3D);
+      spiderRig.scale.setScalar(lerp(0.42, isMobile ? 0.88 : 1.12, morph3D));
 
-      spideyPlate.updateMatrixWorld(true);
-      handWorld.copy(handOffsetLocal).applyMatrix4(spideyPlate.matrixWorld);
-      anchorWorld.lerpVectors(
-        figWorldCenter.clone().add(new THREE.Vector3(0.35, 1.2, 0)),
-        new THREE.Vector3(swingX * 0.35 + 1.45, 4.6, cameraZ - 8.5),
-        morph3D
+      // Steer orientation toward movement vector cleanly
+      const vx = Math.cos(elapsed * 0.42 * speed) * 1.0 + mouse.x * 0.45;
+      const vy = -Math.sin(elapsed * 0.55 * speed) * 0.68 - mouse.y * 0.35;
+      const travelAngle = Math.atan2(vy, vx);
+      spiderRig.rotation.set(
+        lerp(Math.PI * 0.42, -0.35 - mouse.y * 0.25, morph3D),
+        lerp(0.25, Math.PI * 0.5 - travelAngle * 0.35, morph3D),
+        lerp(-0.15, Math.sin(elapsed * 0.42) * 0.25, morph3D)
       );
 
-      webPts[0] = handWorld.x;
-      webPts[1] = handWorld.y;
-      webPts[2] = handWorld.z;
-      webPts[3] = anchorWorld.x;
-      webPts[4] = anchorWorld.y;
-      webPts[5] = anchorWorld.z;
-      webLineGeo.attributes.position.needsUpdate = true;
+      // Animate all 8 3-joint legs in realistic alternating tetrapod stepping cycle
+      legs.forEach((leg) => {
+        const phase = gaitCycle + leg.phaseOffset;
+        const swing = Math.sin(phase);
+        const lift = Math.max(0, Math.cos(phase));
+
+        const mirrorY = leg.side === -1 ? Math.PI - leg.baseYaw : leg.baseYaw;
+        leg.coxaPivot.rotation.y = mirrorY + leg.side * swing * 0.26 * (0.3 + morph3D * 0.7);
+        leg.femurPivot.rotation.z = 0.68 + lift * 0.44;
+        leg.tibiaPivot.rotation.z = -1.78 - lift * 0.32;
+      });
+
+      // Silk dragline anchors from spinneret up-back into web corner
+      dragLinePts[0] = spiderRig.position.x;
+      dragLinePts[1] = spiderRig.position.y;
+      dragLinePts[2] = spiderRig.position.z - 0.35;
+      dragLinePts[3] = spiderRig.position.x - mouse.x * 2.5 - 2.5 * morph3D;
+      dragLinePts[4] = spiderRig.position.y + 4.5 * morph3D + 0.8;
+      dragLinePts[5] = cameraZ - 12.0;
+      dragLineGeo.attributes.position.needsUpdate = true;
     },
   };
 }
 
 /**
- * 4. IRON MAN MARK-85 HELMET + FLOATING ARC REACTOR & JARVIS CAD (STATIC+3D)
- * No humanoid torso or ball limbs — crisp precision 3D Mark-85 helmet + detailed
- * Arc Reactor core flanked by Static+3D translucent Jarvis holographic schematics.
+ * 4. IRON MAN MARK-85 HELMET + ARC REACTOR & FULL-SPACE JARVIS HUD
+ * Zero humanoid torso — crisp 3D Mark-85 Helmet & glowing Arc Reactor turbine
+ * embedded inside a full-screen Jarvis visor telemetry array.
  */
 export function createIronManScene(scene: THREE.Scene, textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
@@ -552,7 +737,7 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   const hotRodRedMat = new THREE.MeshPhysicalMaterial({
     color: 0xb91c1c,
     emissive: 0x450a0a,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.22,
     metalness: 0.88,
     roughness: 0.16,
     clearcoat: 1.0,
@@ -561,7 +746,7 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   const titaniumGoldMat = new THREE.MeshPhysicalMaterial({
     color: 0xfbbf24,
     emissive: 0x78350f,
-    emissiveIntensity: 0.25,
+    emissiveIntensity: 0.2,
     metalness: 0.92,
     roughness: 0.14,
     clearcoat: 0.9,
@@ -575,10 +760,10 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   const arcRingMat = new THREE.MeshStandardMaterial({
     color: 0x7dd3fc,
     emissive: 0x0ea5e9,
-    emissiveIntensity: 1.85,
+    emissiveIntensity: 1.45,
   });
 
-  // A. Precision 3D Mark-85 Helmet Core (centered top-front)
+  // A. Precision 3D Mark-85 Helmet Core
   const helmetGroup = new THREE.Group();
   helmetGroup.position.set(0, 0.32, 0.1);
   group.add(helmetGroup);
@@ -624,7 +809,7 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   eyeSlitR.rotation.z = 0.16;
   helmetGroup.add(eyeSlitL, eyeSlitR);
 
-  // B. Floating 3D New-Element Arc Reactor Turbine Module (below helmet)
+  // B. Floating 3D Arc Reactor Turbine Module
   const reactorGroup = new THREE.Group();
   reactorGroup.position.set(0, -0.58, 0.28);
   group.add(reactorGroup);
@@ -637,17 +822,17 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   triCore.position.z = 0.02;
 
   const arcGlowTex = createRadialGlowTexture(
-    'rgba(224, 242, 254, 0.98)',
-    'rgba(56, 189, 248, 0.62)',
+    'rgba(224, 242, 254, 0.92)',
+    'rgba(56, 189, 248, 0.48)',
     'rgba(14, 165, 233, 0.0)',
     textureSize
   );
   const arcGlowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.1, 2.1),
+    new THREE.PlaneGeometry(1.9, 1.9),
     new THREE.MeshBasicMaterial({
       map: arcGlowTex,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -656,33 +841,31 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   arcGlowPlane.position.z = 0.05;
   reactorGroup.add(outerCase, coilRing, plasmaRing, triCore, arcGlowPlane);
 
-  // C. Static+3D Jarvis Holographic Blueprint CAD Glass Panels + Concentric HUD Gyroscopes
+  // C. Wide Full-Screen Jarvis Holographic CAD Panels + Outer Peripheral HUD Rings
   const jarvisTex = createJarvisBlueprintPlateTexture(Math.min(512, textureSize));
   const cadMat = new THREE.MeshBasicMaterial({
     map: jarvisTex,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.46,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const cadLeft = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), cadMat);
-  cadLeft.position.set(-1.35, -0.05, -0.25);
-  cadLeft.rotation.y = 0.35;
-  const cadRight = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), cadMat);
-  cadRight.position.set(1.35, -0.05, -0.25);
-  cadRight.rotation.y = -0.35;
+  const cadLeft = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), cadMat);
+  cadLeft.position.set(-2.9, 0.1, -0.8);
+  const cadRight = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), cadMat);
+  cadRight.position.set(2.9, 0.1, -0.8);
   group.add(cadLeft, cadRight);
 
   const hudRings: THREE.Mesh[] = [];
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 5; k++) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.15 + k * 0.32, 0.015, 8, 64),
+      new THREE.TorusGeometry(1.25 + k * 0.75, 0.014, 8, 72),
       new THREE.MeshBasicMaterial({
         color: k % 2 === 0 ? 0x38bdf8 : 0xbae6fd,
-        wireframe: k === 2,
+        wireframe: k === 3,
         transparent: true,
-        opacity: 0.62,
+        opacity: k > 2 ? 0.34 : 0.56,
         blending: THREE.AdditiveBlending,
       })
     );
@@ -706,20 +889,20 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
 
       reactorGroup.rotation.z = elapsed * 0.55 * speed;
       reactorGroup.rotation.y = lerp(0, mouse.x * 0.25, morph3D);
-      const repulse = 1 + Math.sin(elapsed * 5 * speed) * 0.14 + Math.min(0.35, scrollVel * 1.5);
+      const repulse = 1 + Math.sin(elapsed * 5 * speed) * 0.12 + Math.min(0.3, scrollVel * 1.2);
       arcGlowPlane.scale.setScalar(repulse);
-      arcRingMat.emissiveIntensity = 1.4 + Math.sin(elapsed * 4 * speed) * 0.45;
+      arcRingMat.emissiveIntensity = 1.25 + Math.sin(elapsed * 4 * speed) * 0.35;
 
-      cadLeft.visible = morph3D > 0.15;
-      cadRight.visible = morph3D > 0.15;
+      cadLeft.visible = morph3D > 0.12;
+      cadRight.visible = morph3D > 0.12;
       cadLeft.rotation.y = lerp(0, 0.42 + mouse.x * 0.18, morph3D);
       cadRight.rotation.y = lerp(0, -0.42 + mouse.x * 0.18, morph3D);
 
       hudRings.forEach((ring, k) => {
-        ring.position.z = lerp(0, (k - 1.5) * 0.52, morph3D);
+        ring.position.z = lerp(0, (k - 2) * 0.65, morph3D);
         ring.rotation.x = lerp(0, Math.sin(elapsed * 0.65 + k) * 0.42 + mouse.y * 0.25, morph3D);
         ring.rotation.y = lerp(0, Math.cos(elapsed * 0.55 + k) * 0.42 + mouse.x * 0.25, morph3D);
-        ring.rotation.z = elapsed * (k % 2 === 0 ? 0.72 : -0.95) * speed;
+        ring.rotation.z = elapsed * (k % 2 === 0 ? 0.62 : -0.82) * speed;
       });
     },
   };
