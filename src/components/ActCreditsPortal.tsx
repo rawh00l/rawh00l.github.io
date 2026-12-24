@@ -62,7 +62,7 @@ export function ActCreditsPortal({ profile, links, onBackToTop, onOpenAdmin }: A
                   <div className="hidden sm:block font-mono-tech text-[10px] uppercase tracking-widest text-[#8e8e93]">
                     {link.category}
                   </div>
-                  <div className="font-display text-xs sm:text-base font-bold text-[#f5f5f7] truncate">
+                  <div className="font-display text-xs sm:text-base font-bold text-[#f5f5f7] leading-tight break-words">
                     {link.label}
                   </div>
                   <div className="hidden sm:block mt-0.5 text-xs text-[#a1a1a6] truncate">{link.sublabel}</div>

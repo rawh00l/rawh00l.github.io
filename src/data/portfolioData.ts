@@ -124,7 +124,7 @@ export const DIRECT_LINKS: DirectLink[] = [
   },
   {
     id: 'instagram-personal',
-    label: 'Instagram (@rawh00l)',
+    label: '@rawh00l (IG)',
     sublabel: 'Personal Instagram Handle',
     url: 'https://www.instagram.com/rawh00l/',
     category: 'profile',
@@ -132,8 +132,8 @@ export const DIRECT_LINKS: DirectLink[] = [
   },
   {
     id: 'instagram-photo',
-    label: 'Instagram (@sou.lphotography)',
-    sublabel: 'Photography Handle & Visual Reels',
+    label: '@sou.lphotography',
+    sublabel: 'Photography Instagram & Visual Reels',
     url: 'https://www.instagram.com/sou.lphotography',
     category: 'profile',
     accent: 'rose',
