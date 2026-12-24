@@ -1,14 +1,25 @@
 import { ArrowDown, Plane, Sparkles, Terminal, Award } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import type { PROFILE as DefaultProfile } from '../data/portfolioData';
 
 interface ActTitleCardProps {
+  profile: typeof DefaultProfile;
   onStartScreening: () => void;
   onReplayLiftoff: () => void;
   scrollPercent: number;
+  customAnnouncement?: string;
 }
 
-export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent }: ActTitleCardProps) {
+export function ActTitleCard({
+  profile,
+  onStartScreening,
+  onReplayLiftoff,
+  scrollPercent,
+  customAnnouncement,
+}: ActTitleCardProps) {
   const is2DState = scrollPercent < 0.08;
+  const nameParts = profile.name.trim().split(/\s+/);
+  const firstName = nameParts[0] || 'RAHUL';
+  const restName = nameParts.slice(1).join(' ') || 'PATEL';
 
   return (
     <section
@@ -31,45 +42,45 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
           <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#e5e5ea]" />
             <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#d1d1d6]">
-              PERSONAL BIODATA &amp; INTERACTIVE PORTFOLIO
+              {customAnnouncement?.trim() || 'PERSONAL BIODATA & INTERACTIVE PORTFOLIO'}
             </span>
           </div>
 
           <div className="space-y-3">
             <p className="font-mono-tech text-xs sm:text-sm tracking-[0.22em] text-[#a1a1a6] uppercase">
-              {PROFILE.handle} • ID {PROFILE.rollId}
+              {profile.handle} • ID {profile.rollId}
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-[#f5f5f7] leading-[1.04]">
-              RAHUL{' '}
+            <h1 className="font-display text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-[#f5f5f7] leading-[1.04] uppercase">
+              {firstName}{' '}
               <span className="bg-gradient-to-r from-[#f5f5f7] via-[#d1d1d6] to-[#8e8e93] bg-clip-text text-transparent">
-                PATEL
+                {restName}
               </span>
             </h1>
             <p className="font-display text-lg sm:text-2xl text-[#d1d1d6] font-semibold">
-              {PROFILE.headline}
+              {profile.headline}
             </p>
           </div>
 
           <p className="max-w-2xl text-sm sm:text-base text-[#a1a1a6] leading-relaxed">
-            {PROFILE.subheadline}
+            {profile.subheadline}
           </p>
 
           {/* Subtle Titanium Biodata Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div className="cinema-card-cyan rounded-xl p-4">
+            <div className="cinema-card-cyan rounded-xl p-4 transition-transform hover:-translate-y-0.5">
               <div className="font-mono-tech text-[10px] text-[#8e8e93] tracking-wider uppercase">Education (2026)</div>
-              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">BCA Data Science</div>
-              <div className="text-xs text-[#a1a1a6]">Allahabad University (AU)</div>
+              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">{profile.educationCardTitle}</div>
+              <div className="text-xs text-[#a1a1a6]">{profile.educationCardSub}</div>
             </div>
-            <div className="cinema-card-cyan rounded-xl p-4">
+            <div className="cinema-card-cyan rounded-xl p-4 transition-transform hover:-translate-y-0.5">
               <div className="font-mono-tech text-[10px] text-[#8e8e93] tracking-wider uppercase">Current Focus</div>
-              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">NIMCET Prep (NITs)</div>
-              <div className="text-xs text-[#a1a1a6]">Exited AU MCA • Aiming Higher</div>
+              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">{profile.missionCardTitle}</div>
+              <div className="text-xs text-[#a1a1a6]">{profile.missionCardSub}</div>
             </div>
-            <div className="cinema-card-cyan rounded-xl p-4">
+            <div className="cinema-card-cyan rounded-xl p-4 transition-transform hover:-translate-y-0.5">
               <div className="font-mono-tech text-[10px] text-[#8e8e93] tracking-wider uppercase">Milestones</div>
-              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">IIT KGP 3rd • 10+ Apps</div>
-              <div className="text-xs text-[#a1a1a6]">Pathway R2 • rahool.me</div>
+              <div className="mt-1 text-sm font-semibold text-[#f5f5f7]">{profile.milestonesCardTitle}</div>
+              <div className="text-xs text-[#a1a1a6]">{profile.milestonesCardSub}</div>
             </div>
           </div>
 
@@ -77,7 +88,7 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={onStartScreening}
-              className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#08080b] shadow-[0_8px_28px_rgba(255,255,255,0.14)] hover:bg-white transition-all"
+              className="cursor-pointer active:scale-[0.98] inline-flex items-center gap-2.5 rounded-full bg-[#f5f5f7] px-6 py-3 text-sm font-semibold text-[#08080b] shadow-[0_8px_28px_rgba(255,255,255,0.14)] hover:bg-white transition-all"
             >
               <span>Explore My Story</span>
               <ArrowDown className="h-4 w-4" />
@@ -85,7 +96,7 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
 
             <button
               onClick={onReplayLiftoff}
-              className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.04] px-5 py-3 text-sm font-medium text-[#e5e5ea] hover:bg-white/10 transition-all"
+              className="cursor-pointer active:scale-[0.98] inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.04] px-5 py-3 text-sm font-medium text-[#e5e5ea] hover:bg-white/10 transition-all"
             >
               <Plane className="h-4 w-4" />
               <span>Launch 2D → 3D Squadron</span>
@@ -93,7 +104,7 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
           </div>
         </div>
 
-        {/* Right: Clean 2D Squadron Frame (Synchronized with Three.js 2D Aircraft!) */}
+        {/* Right: Crisp 2D Squadron Frame (no backdrop-blur so 3D canvas renders razor-sharp!) */}
         <div className="lg:col-span-5 relative flex flex-col items-center justify-center min-h-[340px] sm:min-h-[420px]">
           <div
             className={`w-full max-w-md rounded-2xl border p-5 transition-all duration-700 ${
@@ -107,7 +118,6 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
               <span>{is2DState ? 'STATE: 2D SHEET' : 'STATE: 3D IN FLIGHT'}</span>
             </div>
 
-            {/* Viewport box where Three.js renders the animated 2D->3D planes (no backdrop-blur so planes stay razor-sharp!) */}
             <div
               data-fig-viewport="true"
               className="relative h-64 sm:h-72 rounded-xl border border-dashed border-white/15 bg-transparent flex items-end justify-between p-3 overflow-hidden"
@@ -137,7 +147,7 @@ export function ActTitleCard({ onStartScreening, onReplayLiftoff, scrollPercent 
                 <Award className="h-4 w-4 text-[#d4b475]" />
                 <div>
                   <div className="text-[10px] text-[#8e8e93]">PASSION</div>
-                  <div className="text-[#f5f5f7] font-semibold">Gaming &amp; Photography</div>
+                  <div className="text-[#f5f5f7] font-semibold">{profile.passionLabel}</div>
                 </div>
               </div>
             </div>

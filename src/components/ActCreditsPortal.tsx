@@ -1,9 +1,12 @@
-import { DIRECT_LINKS, PROFILE } from '../data/portfolioData';
-import { ExternalLink, Mail, Film, ArrowUp, Globe, BookOpen, Rocket } from 'lucide-react';
+import type { DIRECT_LINKS, PROFILE } from '../data/portfolioData';
+import { ExternalLink, Mail, Film, ArrowUp, Globe, BookOpen, Rocket, Sliders } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon, InstagramIcon } from './BrandIcons';
 
 interface ActCreditsPortalProps {
+  profile: typeof PROFILE;
+  links: typeof DIRECT_LINKS;
   onBackToTop: () => void;
+  onOpenAdmin: () => void;
 }
 
 function getLinkIcon(id: string) {
@@ -26,14 +29,14 @@ function getLinkIcon(id: string) {
   }
 }
 
-export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
+export function ActCreditsPortal({ profile, links, onBackToTop, onOpenAdmin }: ActCreditsPortalProps) {
   return (
     <section id="act-5" className="relative min-h-screen py-28 pb-36 px-4 sm:px-8 flex items-center scroll-mt-20">
       <div className="mx-auto max-w-7xl w-full space-y-10">
         <div className="text-center max-w-3xl mx-auto space-y-3 rounded-2xl bg-white/[0.03] backdrop-blur-md px-6 py-5 border border-white/10">
           <div className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.22em] text-[#a1a1a6] uppercase">
             <Film className="h-4 w-4 text-[#d4b475]" />
-            <span>ACT V // CONNECT &amp; ALL-ACCESS PORTAL</span>
+            <span>ACT VI // CONNECT &amp; ALL-ACCESS PORTAL</span>
           </div>
           <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#f5f5f7]">
             ONE PLACE. <span className="text-[#a1a1a6]">EVERY LINK.</span>
@@ -45,7 +48,7 @@ export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
 
         {/* All Direct Links Directory — compact icon tiles on mobile (<sm), full cards on sm+ */}
         <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-          {DIRECT_LINKS.map((link) => (
+          {links.map((link) => (
             <a
               key={link.id}
               href={link.url}
@@ -79,13 +82,13 @@ export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
         <div className="cinema-card rounded-2xl p-6 sm:p-8 text-center space-y-5 relative overflow-hidden">
           <div className="sprocket-strip absolute top-0 left-0 right-0 opacity-60" />
           <div className="font-mono-tech text-xs tracking-[0.22em] text-[#d1d1d6] uppercase pt-2">
-            DESIGNED &amp; ENGINEERED BY {PROFILE.name.toUpperCase()} ({PROFILE.handle})
+            DESIGNED &amp; ENGINEERED BY {profile.name.toUpperCase()} ({profile.handle})
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#b4b4ba] font-mono-tech">
             <div className="min-w-0 break-words">
               <div className="text-[#f5f5f7] font-semibold mb-1">COLLEGE</div>
               <div>CMP Degree College, University of Allahabad</div>
-              <div>BCA (Data Science) • {PROFILE.rollId}</div>
+              <div>BCA (Data Science) • {profile.rollId}</div>
             </div>
             <div className="min-w-0 break-words">
               <div className="text-[#f5f5f7] font-semibold mb-1">CURRENT OBJECTIVE</div>
@@ -94,20 +97,20 @@ export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
             </div>
             <div className="min-w-0 break-all">
               <div className="text-[#f5f5f7] font-semibold mb-1">CONTACT CHANNELS</div>
-              <div>{PROFILE.emailPrimary}</div>
-              <div>{PROFILE.emailAcademic}</div>
+              <div>{profile.emailPrimary}</div>
+              <div>{profile.emailAcademic}</div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <a
-              href={`mailto:${PROFILE.emailPrimary}`}
+              href={`mailto:${profile.emailPrimary}`}
               aria-label="Email Rahul Patel"
               title="Email Rahul Patel"
               className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] p-3 sm:px-5 sm:py-2.5 text-xs font-semibold text-[#08080b] hover:bg-white"
             >
               <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Email Rahul Patel</span>
+              <span className="hidden sm:inline">Email {profile.name}</span>
             </a>
             <button
               onClick={onBackToTop}
@@ -125,7 +128,7 @@ export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
         <footer className="cinema-card rounded-2xl px-5 sm:px-6 py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="text-center lg:text-left">
             <div className="font-display text-sm font-bold tracking-[0.12em] text-[#f5f5f7]">
-              RAHUL PATEL <span className="text-[#a1a1a6] font-normal">({PROFILE.handle})</span>
+              {profile.name.toUpperCase()} <span className="text-[#a1a1a6] font-normal">({profile.handle})</span>
             </div>
             <div className="font-mono-tech text-[11px] text-[#8e8e93]">
               Web Studio, Profiles &amp; Photography • Prayagraj, India
@@ -204,6 +207,15 @@ export function ActCreditsPortal({ onBackToTop }: ActCreditsPortalProps) {
               <BookOpen className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Blogspot</span>
             </a>
+            <button
+              onClick={onOpenAdmin}
+              aria-label="Scene Admin Studio"
+              title="Open Scene & Theme Admin (Ctrl+Shift+A)"
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] p-2.5 sm:px-3 sm:py-2 text-xs font-mono-tech text-[#8e8e93] hover:text-[#f5f5f7] hover:border-white/30 transition-colors"
+            >
+              <Sliders className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">Admin</span>
+            </button>
           </div>
         </footer>
       </div>

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import type { SceneConfig } from '../data/sceneConfig';
 
 interface CinemaStageProps {
   scrollProgressRef: React.MutableRefObject<number>;
   activeReelIndex: number;
   is2DPreviewOverride: boolean;
+  sceneConfig: SceneConfig;
 }
 
 interface AircraftRig {
@@ -39,7 +41,7 @@ function lerp(a: number, b: number, t: number): number {
 
 function buildFighterPlane(
   accentHex: number,
-  scene: THREE.Scene,
+  parentGroup: THREE.Group,
   offset: THREE.Vector3,
   phase: number
 ): AircraftRig {
@@ -48,7 +50,6 @@ function buildFighterPlane(
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
 
-  // Realistic brushed aluminum / olive-slate airframe materials
   const hullMat = new THREE.MeshStandardMaterial({
     color: 0x38414f,
     metalness: 0.82,
@@ -87,7 +88,6 @@ function buildFighterPlane(
     opacity: 0.82,
   });
 
-  // 1. Contoured Lathe Fuselage (nose at +Z = +1.35, tail at -Z = -1.85)
   const fuselageProfile: THREE.Vector2[] = [
     new THREE.Vector2(0.01, -1.85),
     new THREE.Vector2(0.055, -1.65),
@@ -101,11 +101,10 @@ function buildFighterPlane(
   ];
   const fuselageGeo = new THREE.LatheGeometry(fuselageProfile, 24);
   fuselageGeo.rotateX(Math.PI / 2);
-  fuselageGeo.scale(0.86, 1.06, 1.0); // Slightly taller oval cross-section like a Spitfire/Mustang
+  fuselageGeo.scale(0.86, 1.06, 1.0);
   const fuselage = new THREE.Mesh(fuselageGeo, hullMat);
   bodyGroup.add(fuselage);
 
-  // Chin/Belly Radiator Scoop (signature WWII fighter silhouette)
   const scoopGeo = new THREE.BoxGeometry(0.16, 0.13, 0.56);
   const scoop = new THREE.Mesh(scoopGeo, bellyMat);
   scoop.position.set(0, -0.19, 0.02);
@@ -116,7 +115,6 @@ function buildFighterPlane(
   chinIntake.position.set(0, -0.15, 0.88);
   bodyGroup.add(chinIntake);
 
-  // Exhaust manifold stacks on both sides of nose cowling
   const exhaustGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.06, 6);
   exhaustGeo.rotateZ(Math.PI / 2.6);
   for (let s = 0; s < 5; s++) {
@@ -129,18 +127,16 @@ function buildFighterPlane(
     bodyGroup.add(exL, exR);
   }
 
-  // 2. Aerodynamic Nose Spinner
   const spinnerGeo = new THREE.ConeGeometry(0.145, 0.38, 22);
   spinnerGeo.rotateX(Math.PI / 2);
   const spinner = new THREE.Mesh(spinnerGeo, trimMat);
   spinner.position.set(0, 0, 1.42);
   bodyGroup.add(spinner);
 
-  // 3. Separate Left & Right Elliptical Cambered Wings with 5.5° Dihedral
   const makeHalfWing = (side: 1 | -1) => {
     const wingPivot = new THREE.Group();
     wingPivot.position.set(side * 0.14, -0.05, 0.28);
-    wingPivot.rotation.z = side * 0.095; // ~5.5 deg realistic dihedral
+    wingPivot.rotation.z = side * 0.095;
 
     const shape = new THREE.Shape();
     if (side === 1) {
@@ -169,7 +165,6 @@ function buildFighterPlane(
     const wingMesh = new THREE.Mesh(wGeo, hullMat);
     wingPivot.add(wingMesh);
 
-    // Squadron Stripe + Roundel Disc
     const stripeGeo = new THREE.BoxGeometry(0.18, 0.078, 0.42);
     const stripe = new THREE.Mesh(stripeGeo, trimMat);
     stripe.position.set(side * 0.72, -0.01, -0.02);
@@ -180,14 +175,12 @@ function buildFighterPlane(
     roundel.position.set(side * 1.15, -0.01, -0.02);
     wingPivot.add(roundel);
 
-    // Wing-mounted cannon barrels
     const gunGeo = new THREE.CylinderGeometry(0.012, 0.015, 0.34, 8);
     gunGeo.rotateX(Math.PI / 2);
     const gun = new THREE.Mesh(gunGeo, darkMetalMat);
     gun.position.set(side * 0.92, -0.02, 0.38);
     wingPivot.add(gun);
 
-    // Wingtip Navigation Light (Port = Red, Starboard = Green)
     const navGeo = new THREE.SphereGeometry(0.026, 8, 8);
     const navMat = new THREE.MeshBasicMaterial({
       color: side === -1 ? 0xff4d4f : 0x38d996,
@@ -203,7 +196,6 @@ function buildFighterPlane(
   const rightWing = makeHalfWing(1);
   const leftWing = makeHalfWing(-1);
 
-  // Wingtip world-space anchors for dual aerodynamic contrails
   const wingtipLeftAnchor = new THREE.Object3D();
   wingtipLeftAnchor.position.set(-1.78, 0.0, -0.1);
   leftWing.wingPivot.add(wingtipLeftAnchor);
@@ -212,7 +204,6 @@ function buildFighterPlane(
   wingtipRightAnchor.position.set(1.78, 0.0, -0.1);
   rightWing.wingPivot.add(wingtipRightAnchor);
 
-  // 4. Swept Horizontal Tailplane & Vertical Stabilizer
   const hTailShape = new THREE.Shape();
   hTailShape.moveTo(-0.68, -0.04);
   hTailShape.quadraticCurveTo(-0.42, 0.16, 0, 0.16);
@@ -248,21 +239,18 @@ function buildFighterPlane(
   vFin.position.set(-0.014, 0.06, -1.78);
   bodyGroup.add(vFin);
 
-  // Tail wheel strut
   const tailWheelGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10);
   tailWheelGeo.rotateZ(Math.PI / 2);
   const tailWheel = new THREE.Mesh(tailWheelGeo, darkMetalMat);
   tailWheel.position.set(0, -0.12, -1.58);
   bodyGroup.add(tailWheel);
 
-  // 5. Framed Bubble Cockpit Canopy + Pilot Headrest
   const canopyGeo = new THREE.SphereGeometry(0.145, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2);
   canopyGeo.scale(0.84, 0.88, 2.55);
   const canopy = new THREE.Mesh(canopyGeo, glassMat);
   canopy.position.set(0, 0.15, -0.02);
   bodyGroup.add(canopy);
 
-  // Canopy Rollover Frame Ribs
   for (const zRib of [0.14, -0.06, -0.24]) {
     const ribGeo = new THREE.TorusGeometry(0.125, 0.01, 6, 16, Math.PI);
     const rib = new THREE.Mesh(ribGeo, darkMetalMat);
@@ -270,14 +258,12 @@ function buildFighterPlane(
     bodyGroup.add(rib);
   }
 
-  // Radio Antenna Mast behind cockpit
   const mastGeo = new THREE.CylinderGeometry(0.006, 0.011, 0.24, 6);
   const mast = new THREE.Mesh(mastGeo, darkMetalMat);
   mast.position.set(0, 0.24, -0.48);
   mast.rotation.x = -0.22;
   bodyGroup.add(mast);
 
-  // 6. Three-Blade Pitched Propeller + Radial Blur Disc
   const propeller = new THREE.Group();
   propeller.position.set(0, 0, 1.38);
   const bladeGeo = new THREE.BoxGeometry(0.056, 0.64, 0.012);
@@ -308,7 +294,6 @@ function buildFighterPlane(
   propDisc.position.set(0, 0, 1.39);
   bodyGroup.add(propDisc);
 
-  // 7. 2D Blueprint Edge Overlays on fuselage, wings & tail (razor-sharp in 2D Sheet mode)
   const blueprintMat = new THREE.LineBasicMaterial({
     color: 0x9be7ff,
     transparent: true,
@@ -325,7 +310,6 @@ function buildFighterPlane(
   tailWire.position.copy(hTail.position);
   bodyGroup.add(tailWire);
 
-  // 8. Dual Wingtip Vortex Contrail Ribbons
   const trailCount = 32;
   const createTrail = () => {
     const arr = new Float32Array(trailCount * 3);
@@ -338,14 +322,14 @@ function buildFighterPlane(
     });
     const line = new THREE.Line(geo, mat);
     line.frustumCulled = false;
-    scene.add(line);
+    parentGroup.add(line);
     return { arr, line };
   };
 
   const tL = createTrail();
   const tR = createTrail();
 
-  scene.add(root);
+  parentGroup.add(root);
 
   return {
     root,
@@ -365,10 +349,16 @@ function buildFighterPlane(
   };
 }
 
-export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOverride }: CinemaStageProps) {
+export function CinemaStage({
+  scrollProgressRef,
+  activeReelIndex,
+  is2DPreviewOverride,
+  sceneConfig,
+}: CinemaStageProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const activeReelRef = useRef(activeReelIndex);
   const override2DRef = useRef(is2DPreviewOverride);
+  const configRef = useRef<SceneConfig>(sceneConfig);
 
   useEffect(() => {
     activeReelRef.current = activeReelIndex;
@@ -379,11 +369,16 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
   }, [is2DPreviewOverride]);
 
   useEffect(() => {
+    configRef.current = sceneConfig;
+  }, [sceneConfig]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x08080b, 0.025);
+    const fog = new THREE.FogExp2(0x08080b, configRef.current.fogDensity);
+    scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.1, 140);
     camera.position.set(0, 0.4, 12.2);
@@ -395,18 +390,17 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
 
-    // Cinema / Hangar Rim Lighting
     const ambient = new THREE.AmbientLight(0xdce6f5, 0.62);
     scene.add(ambient);
 
-    const projectorKey = new THREE.SpotLight(0xf5b942, 68, 65, Math.PI / 4, 0.65, 1.2);
+    const projectorKey = new THREE.SpotLight(configRef.current.keyLightColor, 68, 65, Math.PI / 4, 0.65, 1.2);
     projectorKey.position.set(2, 10, 14);
     scene.add(projectorKey);
     scene.add(projectorKey.target);
 
-    const rimCyan = new THREE.DirectionalLight(0x6be6f0, 2.4);
-    rimCyan.position.set(-9, 5, -5);
-    scene.add(rimCyan);
+    const rimLight = new THREE.DirectionalLight(configRef.current.rimLightColor, 2.4);
+    rimLight.position.set(-9, 5, -5);
+    scene.add(rimLight);
 
     const warmUnder = new THREE.PointLight(0xff9248, 12, 30);
     warmUnder.position.set(3, -3.5, 4);
@@ -416,7 +410,7 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     const beamGroup = new THREE.Group();
     const coneGeo = new THREE.ConeGeometry(6.4, 28, 36, 1, true);
     const coneMat = new THREE.MeshBasicMaterial({
-      color: 0xf5b942,
+      color: configRef.current.keyLightColor,
       transparent: true,
       opacity: 0.032,
       side: THREE.DoubleSide,
@@ -430,9 +424,9 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
 
     const innerConeGeo = new THREE.ConeGeometry(3.1, 26, 32, 1, true);
     const innerConeMat = new THREE.MeshBasicMaterial({
-      color: 0xffe4a0,
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.028,
+      opacity: 0.025,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -443,29 +437,32 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     beamGroup.add(beamInner);
     scene.add(beamGroup);
 
-    // Dust Motes in Projector Beam
-    const particleCount = 650;
+    // Configurable Particle Field (up to 1200 particles via drawRange)
+    const maxParticles = 1200;
     const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(particleCount * 3);
-    const pCol = new Float32Array(particleCount * 3);
-    const goldColor = new THREE.Color(0xf5b942);
-    const cyanColor = new THREE.Color(0x5ce1e6);
-    for (let i = 0; i < particleCount; i++) {
+    const pPos = new Float32Array(maxParticles * 3);
+    const pCol = new Float32Array(maxParticles * 3);
+    const pSeeds = new Float32Array(maxParticles);
+    const colA = new THREE.Color(configRef.current.particleColorA);
+    const colB = new THREE.Color(configRef.current.particleColorB);
+    for (let i = 0; i < maxParticles; i++) {
       pPos[i * 3] = (Math.random() - 0.5) * 34;
       pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
       pPos[i * 3 + 2] = (Math.random() - 0.5) * 58 - 10;
-      const c = Math.random() > 0.35 ? goldColor : cyanColor;
+      pSeeds[i] = Math.random();
+      const c = pSeeds[i] > 0.35 ? colA : colB;
       pCol[i * 3] = c.r;
       pCol[i * 3 + 1] = c.g;
       pCol[i * 3 + 2] = c.b;
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    pGeo.setDrawRange(0, configRef.current.particleCount);
     const pMat = new THREE.PointsMaterial({
-      size: 0.06,
+      size: 0.065,
       vertexColors: true,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.66,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -512,19 +509,57 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     }
     scene.add(filmFramesGroup);
 
-    // Realistic 3-Aircraft WWII Squadron
+    // Entity Group A: WWII Squadron
+    const squadronGroup = new THREE.Group();
+    scene.add(squadronGroup);
     const squadron: AircraftRig[] = [
-      buildFighterPlane(0xf5b942, scene, new THREE.Vector3(0, 0, 0), 0),
-      buildFighterPlane(0x5ce1e6, scene, new THREE.Vector3(-2.4, 0.7, -1.6), 1.4),
-      buildFighterPlane(0xff8c38, scene, new THREE.Vector3(2.3, -0.65, -1.8), 2.8),
+      buildFighterPlane(0xf5b942, squadronGroup, new THREE.Vector3(0, 0, 0), 0),
+      buildFighterPlane(0x5ce1e6, squadronGroup, new THREE.Vector3(-2.4, 0.7, -1.6), 1.4),
+      buildFighterPlane(0xff8c38, squadronGroup, new THREE.Vector3(2.3, -0.65, -1.8), 2.8),
     ];
+
+    // Entity Group B: Orbital Data Nodes (Modular alternative background!)
+    const orbitalGroup = new THREE.Group();
+    scene.add(orbitalGroup);
+    const coreGeo = new THREE.IcosahedronGeometry(1.15, 1);
+    const coreWire = new THREE.Mesh(
+      coreGeo,
+      new THREE.MeshBasicMaterial({ color: 0xa78bfa, wireframe: true, transparent: true, opacity: 0.55 })
+    );
+    orbitalGroup.add(coreWire);
+    const ringGeo = new THREE.TorusGeometry(2.1, 0.015, 8, 64);
+    const orbitRingA = new THREE.Mesh(
+      ringGeo,
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+    );
+    const orbitRingB = orbitRingA.clone();
+    orbitRingB.rotation.x = Math.PI / 3;
+    orbitRingB.rotation.y = Math.PI / 5;
+    orbitalGroup.add(orbitRingA, orbitRingB);
+    const satNodes: THREE.Mesh[] = [];
+    const nodeGeo = new THREE.OctahedronGeometry(0.16, 0);
+    for (let s = 0; s < 6; s++) {
+      const m = new THREE.Mesh(
+        nodeGeo,
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.45 })
+      );
+      orbitalGroup.add(m);
+      satNodes.push(m);
+    }
 
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const handlePointerMove = (e: PointerEvent) => {
       mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
       mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
     };
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        mouse.targetX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+        mouse.targetY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+      }
+    };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
 
     const handleResize = () => {
       if (!container) return;
@@ -537,6 +572,7 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     const clock = new THREE.Clock();
     let animId = 0;
     let isPaused = document.hidden;
+    let lastColorSignature = '';
 
     const handleVisibility = () => {
       isPaused = document.hidden;
@@ -551,7 +587,30 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
     const animate = () => {
       animId = requestAnimationFrame(animate);
       if (isPaused) return;
-      const elapsed = clock.getElapsedTime();
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      const cfg = configRef.current;
+
+      // Sync theme colors & particle count dynamically when Admin Studio edits config
+      const sig = `${cfg.keyLightColor}|${cfg.rimLightColor}|${cfg.particleColorA}|${cfg.particleColorB}|${cfg.particleCount}|${cfg.fogDensity}`;
+      if (sig !== lastColorSignature) {
+        lastColorSignature = sig;
+        fog.density = cfg.fogDensity;
+        projectorKey.color.set(cfg.keyLightColor);
+        coneMat.color.set(cfg.keyLightColor);
+        rimLight.color.set(cfg.rimLightColor);
+        beaconMat.color.set(cfg.keyLightColor);
+        pGeo.setDrawRange(0, Math.max(50, Math.min(maxParticles, cfg.particleCount)));
+
+        const cA = new THREE.Color(cfg.particleColorA);
+        const cB = new THREE.Color(cfg.particleColorB);
+        const colAttr = pGeo.attributes.color as THREE.BufferAttribute;
+        for (let i = 0; i < maxParticles; i++) {
+          const c = pSeeds[i] > 0.35 ? cA : cB;
+          colAttr.setXYZ(i, c.r, c.g, c.b);
+        }
+        colAttr.needsUpdate = true;
+      }
 
       mouse.x = lerp(mouse.x, mouse.targetX, 0.06);
       mouse.y = lerp(mouse.y, mouse.targetY, 0.06);
@@ -561,7 +620,6 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
       const runwayFade = smoothstep(0.14, 0.26, p) * (1 - smoothstep(0.45, 0.58, p));
       const framesFade = smoothstep(0.44, 0.56, p) * (1 - smoothstep(0.78, 0.9, p));
 
-      // Camera Choreography
       const camTargetX = mouse.x * 0.55 * morph3D + Math.sin(p * Math.PI * 2) * 0.55 * morph3D;
       const camTargetY = -mouse.y * 0.35 * morph3D + lerp(0.25, 0.8, morph3D) - p * 0.5;
       const camTargetZ = lerp(12.2, 8.8, morph3D) - p * 12.5;
@@ -575,8 +633,28 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
       beamGroup.position.z = camera.position.z - 10.5;
       coneMat.opacity = lerp(0.02, 0.045, morph3D);
 
-      particles.rotation.y = elapsed * 0.015 + mouse.x * 0.05;
-      particles.rotation.x = mouse.y * 0.03;
+      // Particle Physics (Winter Arc snowfall vs Storm vs Ambient Drift)
+      const isWinter = cfg.preset === 'winter-arc' || cfg.entityMode === 'winter-squadron';
+      const isStorm = cfg.preset === 'monsoon-storm';
+      if (isWinter || isStorm) {
+        const posAttr = pGeo.attributes.position as THREE.BufferAttribute;
+        const fallSpeed = isStorm ? 8.5 * cfg.flightSpeed : 1.75 * cfg.flightSpeed;
+        const windDrift = isStorm ? 1.8 : 0.45;
+        for (let i = 0; i < cfg.particleCount; i++) {
+          let x = posAttr.getX(i) + Math.sin(elapsed * 0.9 + pSeeds[i] * 8) * dt * windDrift;
+          let y = posAttr.getY(i) - dt * fallSpeed * (0.6 + pSeeds[i] * 0.8);
+          if (y < -10) y = 10;
+          if (x > 17) x = -17;
+          if (x < -17) x = 17;
+          posAttr.setXY(i, x, y);
+        }
+        posAttr.needsUpdate = true;
+        pMat.size = isWinter ? 0.095 : 0.07;
+      } else {
+        particles.rotation.y = elapsed * 0.015 * cfg.flightSpeed + mouse.x * 0.05;
+        particles.rotation.x = mouse.y * 0.03;
+        pMat.size = 0.065;
+      }
 
       (gridHelper.material as THREE.Material).opacity = runwayFade * 0.4;
       beaconMat.opacity = runwayFade * 0.8;
@@ -590,7 +668,7 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
         frame.position.y = Math.cos(idx * 0.7 + elapsed * 0.7) * 0.35;
       });
 
-      // Anchor 2D Blueprint Formation inside [data-fig-viewport="true"]
+      // Anchor 2D formation inside [data-fig-viewport="true"]
       let figWorldCenter = new THREE.Vector3(3.1, 0.5, 2.2);
       const figEl = document.querySelector('[data-fig-viewport="true"]');
       if (figEl) {
@@ -606,108 +684,127 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
         }
       }
 
-      squadron.forEach((plane, i) => {
-        const localMorph = smoothstep(0.02 + i * 0.025, 0.18 + i * 0.03, p);
+      const showPlanes = cfg.entityMode === 'squadron' || cfg.entityMode === 'winter-squadron';
+      const showOrbital = cfg.entityMode === 'orbital-nodes';
+      squadronGroup.visible = showPlanes;
+      orbitalGroup.visible = showOrbital;
 
-        // 2D Sheet Compression -> True 3D Airframe
-        const baseScale2D = 0.45;
-        const thickness = lerp(0.08, 1.0, localMorph);
-        plane.bodyGroup.scale.set(
-          lerp(baseScale2D, 1.0, localMorph),
-          thickness,
-          lerp(baseScale2D, 1.0, localMorph)
+      if (showOrbital) {
+        const orbScale = lerp(0.55, 1.0, morph3D);
+        orbitalGroup.scale.setScalar(orbScale);
+        orbitalGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 1.1, -mouse.y * 0.6, camera.position.z - 8.5),
+          morph3D
         );
+        coreWire.rotation.y = elapsed * 0.4 * cfg.flightSpeed;
+        coreWire.rotation.x = elapsed * 0.25 * cfg.flightSpeed;
+        orbitRingA.rotation.z = elapsed * 0.5 * cfg.flightSpeed;
+        orbitRingB.rotation.z = -elapsed * 0.35 * cfg.flightSpeed;
+        satNodes.forEach((n, idx) => {
+          const a = elapsed * (0.6 + idx * 0.1) * cfg.flightSpeed + idx * ((Math.PI * 2) / 6);
+          n.position.set(Math.cos(a) * 2.1, Math.sin(a * 1.3) * 0.85, Math.sin(a) * 2.1);
+        });
+      }
 
-        (plane.wireframeOverlay.material as THREE.LineBasicMaterial).opacity = lerp(0.92, 0.05, localMorph);
+      if (showPlanes) {
+        const t = elapsed * cfg.flightSpeed;
+        squadron.forEach((plane, i) => {
+          const localMorph = smoothstep(0.02 + i * 0.025, 0.18 + i * 0.03, p);
 
-        // Propeller spools up smoothly with throttle + subtle prop-blur disc
-        const propSpeed = lerp(0.025, 0.68, localMorph);
-        plane.propeller.rotation.z += propSpeed;
-        (plane.propDisc.material as THREE.MeshBasicMaterial).opacity = lerp(0.0, 0.24, localMorph);
+          const baseScale2D = 0.45;
+          const thickness = lerp(0.08, 1.0, localMorph);
+          plane.bodyGroup.scale.set(
+            lerp(baseScale2D, 1.0, localMorph),
+            thickness,
+            lerp(baseScale2D, 1.0, localMorph)
+          );
 
-        // Act I 2D Formation
-        const formation2DX = i === 0 ? 0.0 : i === 1 ? -0.82 : 0.82;
-        const formation2DY = i === 0 ? 0.22 : i === 1 ? -0.28 : -0.32;
-        const pos2D = new THREE.Vector3(
-          figWorldCenter.x + formation2DX,
-          figWorldCenter.y + formation2DY + Math.sin(elapsed * 1.3 + plane.phase) * 0.035,
-          2.2 - i * 0.1
-        );
+          (plane.wireframeOverlay.material as THREE.LineBasicMaterial).opacity = lerp(0.92, 0.05, localMorph);
 
-        // Realistic Aerodynamic Flight Path + Micro-Turbulence
-        const diveArc = Math.sin(smoothstep(0.05, 0.32, p) * Math.PI);
-        const runwayCruise = smoothstep(0.2, 0.36, p);
-        const victoryClimb = smoothstep(0.76, 1.0, p);
+          const propSpeed = lerp(0.025, 0.68, localMorph) * cfg.flightSpeed;
+          plane.propeller.rotation.z += propSpeed;
+          (plane.propDisc.material as THREE.MeshBasicMaterial).opacity = lerp(0.0, 0.24, localMorph);
 
-        const swayX = Math.sin(elapsed * 0.78 + plane.phase) * 0.65 + Math.sin(elapsed * 1.9 + plane.phase) * 0.08;
-        const swayY = Math.cos(elapsed * 1.05 + plane.phase) * 0.26 + Math.sin(elapsed * 2.4 + plane.phase) * 0.04;
+          const formation2DX = i === 0 ? 0.0 : i === 1 ? -0.82 : 0.82;
+          const formation2DY = i === 0 ? 0.22 : i === 1 ? -0.28 : -0.32;
+          const pos2D = new THREE.Vector3(
+            figWorldCenter.x + formation2DX,
+            figWorldCenter.y + formation2DY + Math.sin(t * 1.3 + plane.phase) * 0.035,
+            2.2 - i * 0.1
+          );
 
-        const pos3D = new THREE.Vector3(
-          plane.baseOffset.x * 1.28 - diveArc * 2.1 + swayX + mouse.x * 0.85,
-          lerp(0.25, -1.5, runwayCruise) + diveArc * 1.35 + victoryClimb * 7.6 + swayY - mouse.y * 0.55,
-          camera.position.z - 8.6 + plane.baseOffset.z * 1.15 - victoryClimb * 7.5
-        );
+          const diveArc = Math.sin(smoothstep(0.05, 0.32, p) * Math.PI);
+          const runwayCruise = smoothstep(0.2, 0.36, p);
+          const victoryClimb = smoothstep(0.76, 1.0, p);
 
-        nextPos.lerpVectors(pos2D, pos3D, localMorph);
-        const vx = nextPos.x - plane.prevPos.x;
-        const vy = nextPos.y - plane.prevPos.y;
-        plane.prevPos.copy(nextPos);
-        plane.root.position.copy(nextPos);
+          const swayX = Math.sin(t * 0.78 + plane.phase) * 0.65 + Math.sin(t * 1.9 + plane.phase) * 0.08;
+          const swayY = Math.cos(t * 1.05 + plane.phase) * 0.26 + Math.sin(t * 2.4 + plane.phase) * 0.04;
 
-        // Aerodynamic Attitude: Nose points up-right in 2D sheet (-PI/2), then banks into 3D flight
-        const rot2DX = -Math.PI / 2;
-        const rot2DY = 0.18;
-        const rot2DZ = -0.32;
+          const pos3D = new THREE.Vector3(
+            plane.baseOffset.x * 1.28 - diveArc * 2.1 + swayX + mouse.x * 0.85,
+            lerp(0.25, -1.5, runwayCruise) + diveArc * 1.35 + victoryClimb * 7.6 + swayY - mouse.y * 0.55,
+            camera.position.z - 8.6 + plane.baseOffset.z * 1.15 - victoryClimb * 7.5
+          );
 
-        const dynamicBank = clamp01(Math.abs(vx * 8)) * Math.sign(-vx) * 0.45;
-        const bankRoll =
-          -diveArc * 0.58 +
-          Math.sin(elapsed * 0.78 + plane.phase) * 0.18 +
-          dynamicBank -
-          mouse.x * 0.28;
-        const pitch =
-          -diveArc * 0.24 +
-          victoryClimb * 0.44 +
-          vy * 1.6 +
-          mouse.y * 0.16;
-        const yaw = Math.PI + Math.sin(elapsed * 0.48 + plane.phase) * 0.1 + vx * 0.8;
+          nextPos.lerpVectors(pos2D, pos3D, localMorph);
+          const vx = nextPos.x - plane.prevPos.x;
+          const vy = nextPos.y - plane.prevPos.y;
+          plane.prevPos.copy(nextPos);
+          plane.root.position.copy(nextPos);
 
-        plane.root.rotation.x = lerp(rot2DX, pitch, localMorph);
-        plane.root.rotation.y = lerp(rot2DY, yaw, localMorph);
-        plane.root.rotation.z = lerp(rot2DZ, bankRoll, localMorph);
+          const rot2DX = -Math.PI / 2;
+          const rot2DY = 0.18;
+          const rot2DZ = -0.32;
 
-        // Update world matrices so wingtip vortex ribbons spawn at true wingtips
-        plane.root.updateMatrixWorld(true);
-        plane.wingtipLeftAnchor.getWorldPosition(worldTipL);
-        plane.wingtipRightAnchor.getWorldPosition(worldTipR);
+          const dynamicBank = clamp01(Math.abs(vx * 8)) * Math.sign(-vx) * 0.45;
+          const bankRoll =
+            -diveArc * 0.58 +
+            Math.sin(t * 0.78 + plane.phase) * 0.18 +
+            dynamicBank -
+            mouse.x * 0.28;
+          const pitch = -diveArc * 0.24 + victoryClimb * 0.44 + vy * 1.6 + mouse.y * 0.16;
+          const yaw = Math.PI + Math.sin(t * 0.48 + plane.phase) * 0.1 + vx * 0.8;
 
-        const updateRibbon = (arr: Float32Array, tip: THREE.Vector3, line: THREE.Line) => {
-          if (localMorph < 0.05) {
-            for (let k = 0; k < arr.length / 3; k++) {
-              arr[k * 3] = tip.x;
-              arr[k * 3 + 1] = tip.y;
-              arr[k * 3 + 2] = tip.z;
+          plane.root.rotation.x = lerp(rot2DX, pitch, localMorph);
+          plane.root.rotation.y = lerp(rot2DY, yaw, localMorph);
+          plane.root.rotation.z = lerp(rot2DZ, bankRoll, localMorph);
+
+          plane.root.updateMatrixWorld(true);
+          plane.wingtipLeftAnchor.getWorldPosition(worldTipL);
+          plane.wingtipRightAnchor.getWorldPosition(worldTipR);
+
+          const trailColor = isWinter ? 0xbae6fd : 0xdbe7f5;
+          (plane.trailLeft.material as THREE.LineBasicMaterial).color.setHex(trailColor);
+          (plane.trailRight.material as THREE.LineBasicMaterial).color.setHex(trailColor);
+
+          const updateRibbon = (arr: Float32Array, tip: THREE.Vector3, line: THREE.Line) => {
+            if (localMorph < 0.05) {
+              for (let k = 0; k < arr.length / 3; k++) {
+                arr[k * 3] = tip.x;
+                arr[k * 3 + 1] = tip.y;
+                arr[k * 3 + 2] = tip.z;
+              }
+              (line.material as THREE.LineBasicMaterial).opacity = 0;
+            } else {
+              for (let k = arr.length / 3 - 1; k > 0; k--) {
+                arr[k * 3] = arr[(k - 1) * 3];
+                arr[k * 3 + 1] = arr[(k - 1) * 3 + 1];
+                arr[k * 3 + 2] = arr[(k - 1) * 3 + 2] - 0.02;
+              }
+              arr[0] = tip.x;
+              arr[1] = tip.y;
+              arr[2] = tip.z;
+              (line.material as THREE.LineBasicMaterial).opacity =
+                localMorph * (1 - victoryClimb * 0.72) * 0.36;
             }
-            (line.material as THREE.LineBasicMaterial).opacity = 0;
-          } else {
-            for (let k = arr.length / 3 - 1; k > 0; k--) {
-              arr[k * 3] = arr[(k - 1) * 3];
-              arr[k * 3 + 1] = arr[(k - 1) * 3 + 1];
-              // Drift slightly rearward in slipstream
-              arr[k * 3 + 2] = arr[(k - 1) * 3 + 2] - 0.02;
-            }
-            arr[0] = tip.x;
-            arr[1] = tip.y;
-            arr[2] = tip.z;
-            (line.material as THREE.LineBasicMaterial).opacity =
-              localMorph * (1 - victoryClimb * 0.72) * 0.34;
-          }
-          line.geometry.attributes.position.needsUpdate = true;
-        };
+            line.geometry.attributes.position.needsUpdate = true;
+          };
 
-        updateRibbon(plane.trailLeftPos, worldTipL, plane.trailLeft);
-        updateRibbon(plane.trailRightPos, worldTipR, plane.trailRight);
-      });
+          updateRibbon(plane.trailLeftPos, worldTipL, plane.trailLeft);
+          updateRibbon(plane.trailRightPos, worldTipR, plane.trailRight);
+        });
+      }
 
       renderer.render(scene, camera);
     };
@@ -718,6 +815,7 @@ export function CinemaStage({ scrollProgressRef, activeReelIndex, is2DPreviewOve
       cancelAnimationFrame(animId);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('resize', handleResize);
       renderer.dispose();
       if (container.contains(renderer.domElement)) {

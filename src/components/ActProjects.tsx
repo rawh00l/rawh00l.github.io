@@ -1,27 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { PROJECT_REELS } from '../data/portfolioData';
+import type { ProjectReel } from '../data/portfolioData';
 import { Clapperboard, ExternalLink, LayoutGrid, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GitHubIcon } from './BrandIcons';
 import { cinemaAudio } from '../utils/cinemaAudio';
 
 interface ActProjectsProps {
+  projects: ProjectReel[];
   activeReelIndex: number;
   onSelectReel: (idx: number) => void;
 }
 
-export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps) {
+export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProjectsProps) {
   const [viewMode, setViewMode] = useState<'screening' | 'matrix'>('screening');
   const [autoPlay, setAutoPlay] = useState(false);
   const screenCardRef = useRef<HTMLDivElement | null>(null);
-  const current = PROJECT_REELS[activeReelIndex];
+  const safeIdx = Math.min(activeReelIndex, Math.max(0, projects.length - 1));
+  const current = projects[safeIdx];
 
   useEffect(() => {
-    if (!autoPlay || viewMode !== 'screening') return;
+    if (!autoPlay || viewMode !== 'screening' || projects.length === 0) return;
     const timer = setInterval(() => {
-      onSelectReel((activeReelIndex + 1) % PROJECT_REELS.length);
+      onSelectReel((safeIdx + 1) % projects.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [autoPlay, viewMode, activeReelIndex, onSelectReel]);
+  }, [autoPlay, viewMode, safeIdx, projects.length, onSelectReel]);
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = screenCardRef.current;
@@ -54,7 +56,7 @@ export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps)
               <span>ACT III // CHRONOLOGICAL PROJECT SERIES</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#f5f5f7]">
-              SEQUENTIAL WORK: <span className="text-[#a1a1a6]">10 SHIPPED BUILDS</span>
+              SEQUENTIAL WORK: <span className="text-[#a1a1a6]">{projects.length} SHIPPED BUILDS</span>
             </h2>
           </div>
 
@@ -84,8 +86,8 @@ export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps)
         {/* Horizontal Chronological Timeline Tabs */}
         <div className="overflow-x-auto pb-2">
           <div className="inline-flex gap-2 min-w-full">
-            {PROJECT_REELS.map((reel, idx) => {
-              const active = idx === activeReelIndex;
+            {projects.map((reel, idx) => {
+              const active = idx === safeIdx;
               return (
                 <button
                   key={reel.reelNumber}
@@ -142,7 +144,7 @@ export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps)
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: current.accentColor }}
                       />
-                      {current.reelNumber} OF 10
+                      {current.reelNumber} OF {projects.length}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-white/[0.06] text-[#e5e5ea]">{current.date}</span>
                   </div>
@@ -232,18 +234,18 @@ export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps)
 
                 <div className="flex items-center justify-between pt-3 border-t border-white/10">
                   <button
-                    onClick={() => selectReel((activeReelIndex - 1 + PROJECT_REELS.length) % PROJECT_REELS.length)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono-tech text-[#e5e5ea] hover:bg-white/10"
+                    onClick={() => selectReel((safeIdx - 1 + projects.length) % projects.length)}
+                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono-tech text-[#e5e5ea] hover:bg-white/10"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Previous</span>
                   </button>
                   <span className="font-mono-tech text-xs text-[#8e8e93]">
-                    {activeReelIndex + 1} / {PROJECT_REELS.length}
+                    {safeIdx + 1} / {projects.length}
                   </span>
                   <button
-                    onClick={() => selectReel((activeReelIndex + 1) % PROJECT_REELS.length)}
-                    className="cursor-pointer inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
+                    onClick={() => selectReel((safeIdx + 1) % projects.length)}
+                    className="cursor-pointer active:scale-[0.97] inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-4 w-4" />
@@ -253,9 +255,9 @@ export function ActProjects({ activeReelIndex, onSelectReel }: ActProjectsProps)
             </div>
           </div>
         ) : (
-          /* View B: All 10 Projects Grid */
+          /* View B: All Projects Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {PROJECT_REELS.map((reel, idx) => (
+            {projects.map((reel, idx) => (
               <div
                 key={reel.reelNumber}
                 className="cinema-card rounded-2xl p-5 flex flex-col justify-between hover:border-white/30 transition-all"

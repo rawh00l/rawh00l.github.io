@@ -1,0 +1,15 @@
+{
+  "scene": {
+    "preset": "titanium-cinema",
+    "entityMode": "squadron",
+    "particleCount": 650,
+    "flightSpeed": 1.0,
+    "glassOpacity": 0.56,
+    "keyLightColor": "#f5b942",
+    "rimLightColor": "#6be6f0",
+    "particleColorA": "#f5b942",
+    "particleColorB": "#5ce1e6",
+    "fogDensity": 0.025,
+    "customAnnouncement": ""
+  }
+}

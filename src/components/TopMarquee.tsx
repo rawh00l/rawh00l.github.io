@@ -15,8 +15,9 @@ const ACTS = [
   { id: 'act-1', label: 'I. Overview' },
   { id: 'act-2', label: 'II. Journey' },
   { id: 'act-3', label: 'III. Projects' },
-  { id: 'act-4', label: 'IV. Stack' },
-  { id: 'act-5', label: 'V. Connect' },
+  { id: 'act-apps', label: 'IV. Apps' },
+  { id: 'act-4', label: 'V. Stack' },
+  { id: 'act-5', label: 'VI. Connect' },
 ];
 
 export function TopMarquee({

@@ -8,8 +8,9 @@ const CHAPTERS = [
   { id: 'act-1', label: '01 Overview' },
   { id: 'act-2', label: '02 Journey' },
   { id: 'act-3', label: '03 Projects' },
-  { id: 'act-4', label: '04 Stack' },
-  { id: 'act-5', label: '05 Connect' },
+  { id: 'act-apps', label: '04 Apps' },
+  { id: 'act-4', label: '05 Stack' },
+  { id: 'act-5', label: '06 Connect' },
 ];
 
 export function BottomScrubber({ currentAct, scrollPercent, onJumpToSection }: BottomScrubberProps) {

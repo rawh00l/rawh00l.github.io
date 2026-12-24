@@ -6,10 +6,19 @@ import { TopMarquee } from './components/TopMarquee';
 import { ActTitleCard } from './components/ActTitleCard';
 import { ActJourney } from './components/ActJourney';
 import { ActProjects } from './components/ActProjects';
+import { LatestAppsSection } from './components/LatestAppsSection';
 import { ActArsenalBenchmarks } from './components/ActArsenalBenchmarks';
 import { ActCreditsPortal } from './components/ActCreditsPortal';
 import { BottomScrubber } from './components/BottomScrubber';
+import { AdminSceneStudio } from './components/AdminSceneStudio';
 import { cinemaAudio } from './utils/cinemaAudio';
+import {
+  DEFAULT_SITE_CONFIG,
+  clearLocalSiteOverride,
+  loadLocalSiteOverride,
+  saveLocalSiteOverride,
+  type SiteConfig,
+} from './data/siteConfig';
 
 const CinemaStage = lazy(() =>
   import('./three/CinemaStage').then((m) => ({ default: m.CinemaStage }))
@@ -17,22 +26,83 @@ const CinemaStage = lazy(() =>
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECTION_IDS = ['act-1', 'act-2', 'act-3', 'act-4', 'act-5'];
+const SECTION_IDS = ['act-1', 'act-2', 'act-3', 'act-apps', 'act-4', 'act-5'];
 
 export function App() {
   const scrollProgressRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [currentAct, setCurrentAct] = useState(0);
-  const [activeReelIndex, setActiveReelIndex] = useState(8); // Highlight flagship MLPocr or start at 0? Let's start at Reel 01 so sequence is chronological!
+  const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
   const [cinemaScope, setCinemaScope] = useState(true);
   const [is2DPreviewOverride, setIs2DPreviewOverride] = useState(false);
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(
+    () => loadLocalSiteOverride() || DEFAULT_SITE_CONFIG
+  );
+  const [adminOpen, setAdminOpen] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === '1' || window.location.hash === '#admin';
+  });
 
-  // Start at Reel 01 (index 0) for chronological story order
-  useEffect(() => {
-    setActiveReelIndex(0);
+  // Fetch /site-config.json on mount (unless local admin preview override is set)
+  const fetchLiveConfig = useCallback(async (forceApply = false) => {
+    try {
+      const res = await fetch(`/site-config.json?t=${Date.now()}`);
+      if (!res.ok) return;
+      const remote = (await res.json()) as Partial<SiteConfig>;
+      const merged: SiteConfig = {
+        scene: { ...DEFAULT_SITE_CONFIG.scene, ...(remote.scene || {}) },
+        profile: { ...DEFAULT_SITE_CONFIG.profile, ...(remote.profile || {}) },
+        journey: Array.isArray(remote.journey) && remote.journey.length ? remote.journey : DEFAULT_SITE_CONFIG.journey,
+        projects: Array.isArray(remote.projects) && remote.projects.length ? remote.projects : DEFAULT_SITE_CONFIG.projects,
+        links: Array.isArray(remote.links) && remote.links.length ? remote.links : DEFAULT_SITE_CONFIG.links,
+      };
+      if (forceApply || !loadLocalSiteOverride()) {
+        setSiteConfig(merged);
+      }
+    } catch {
+      // fallback to DEFAULT_SITE_CONFIG
+    }
   }, []);
+
+  useEffect(() => {
+    void fetchLiveConfig(false);
+  }, [fetchLiveConfig]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--card-alpha', String(siteConfig.scene.glassOpacity));
+  }, [siteConfig.scene.glassOpacity]);
+
+  // Global keyboard shortcuts: Ctrl+Shift+A (Admin), Left/Right arrows (step projects in Act III)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setAdminOpen((prev) => !prev);
+        return;
+      }
+      if (!adminOpen && currentAct === 2 && !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
+        if (e.key === 'ArrowRight') {
+          setActiveReelIndex((prev) => (prev + 1) % siteConfig.projects.length);
+        } else if (e.key === 'ArrowLeft') {
+          setActiveReelIndex((prev) => (prev - 1 + siteConfig.projects.length) % siteConfig.projects.length);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [adminOpen, currentAct, siteConfig.projects.length]);
+
+  const handleUpdateConfig = useCallback((next: SiteConfig) => {
+    setSiteConfig(next);
+    saveLocalSiteOverride(next);
+  }, []);
+
+  const handleResetConfig = useCallback(() => {
+    clearLocalSiteOverride();
+    void fetchLiveConfig(true);
+  }, [fetchLiveConfig]);
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -48,7 +118,6 @@ export function App() {
       scrollProgressRef.current = progress;
       setScrollPercent(progress);
 
-      // Determine active Act based on viewport center
       const midY = window.innerHeight * 0.45;
       for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTION_IDS[i]);
@@ -73,7 +142,6 @@ export function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Subtle GSAP reveal animations for section containers
     SECTION_IDS.slice(1).forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -143,23 +211,21 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#06070a] text-[#f4efe6] overflow-x-hidden">
-      {/* Persistent 3D WebGL Cinema Stage & 2D->3D WWII Squadron */}
+    <div className="relative min-h-screen bg-[#08080b] text-[#f5f5f7] overflow-x-hidden">
       <Suspense fallback={null}>
         <CinemaStage
           scrollProgressRef={scrollProgressRef}
           activeReelIndex={activeReelIndex}
           is2DPreviewOverride={is2DPreviewOverride}
+          sceneConfig={siteConfig.scene}
         />
       </Suspense>
 
-      {/* Movie Theater Atmospheric Layers */}
       <div className="theater-vignette" />
       <div className="film-grain" />
       <div className="velvet-curtain-left hidden sm:block" />
       <div className="velvet-curtain-right hidden sm:block" />
 
-      {/* 2.39:1 Anamorphic Letterbox Bars */}
       {cinemaScope && (
         <>
           <div className="pointer-events-none fixed top-0 left-0 right-0 h-2 bg-black z-35" />
@@ -167,7 +233,6 @@ export function App() {
         </>
       )}
 
-      {/* Top Cinema Marquee HUD */}
       <TopMarquee
         currentAct={currentAct}
         scrollPercent={scrollPercent}
@@ -179,27 +244,42 @@ export function App() {
         onReplayLiftoff={replayLiftoff}
       />
 
-      {/* Sequential 5-Act Screening */}
       <main className="relative z-20 w-full overflow-x-clip">
         <ActTitleCard
+          profile={siteConfig.profile}
           scrollPercent={scrollPercent}
           onStartScreening={() => jumpToSection('act-2')}
           onReplayLiftoff={replayLiftoff}
+          customAnnouncement={siteConfig.scene.customAnnouncement}
         />
         <ActJourney />
         <ActProjects
+          projects={siteConfig.projects}
           activeReelIndex={activeReelIndex}
           onSelectReel={setActiveReelIndex}
         />
+        <LatestAppsSection />
         <ActArsenalBenchmarks />
-        <ActCreditsPortal onBackToTop={() => jumpToSection('act-1')} />
+        <ActCreditsPortal
+          profile={siteConfig.profile}
+          links={siteConfig.links}
+          onBackToTop={() => jumpToSection('act-1')}
+          onOpenAdmin={() => setAdminOpen(true)}
+        />
       </main>
 
-      {/* Bottom Filmstrip Scrubber */}
       <BottomScrubber
         currentAct={currentAct}
         scrollPercent={scrollPercent}
         onJumpToSection={jumpToSection}
+      />
+
+      <AdminSceneStudio
+        open={adminOpen}
+        siteConfig={siteConfig}
+        onChange={handleUpdateConfig}
+        onResetToLive={handleResetConfig}
+        onClose={() => setAdminOpen(false)}
       />
     </div>
   );

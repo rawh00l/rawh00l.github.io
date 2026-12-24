@@ -12,7 +12,7 @@ export function ActArsenalBenchmarks() {
           <div>
             <div className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.22em] text-[#a1a1a6] uppercase mb-2">
               <Cpu className="h-4 w-4 text-[#d4b475]" />
-              <span>ACT IV // TECHNICAL STACK &amp; BENCHMARK LAB</span>
+              <span>ACT V // TECHNICAL STACK &amp; BENCHMARK LAB</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#f5f5f7]">
               ARSENAL &amp; <span className="text-[#a1a1a6]">LIVE BENCHMARKS</span>
