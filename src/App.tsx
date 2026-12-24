@@ -186,6 +186,25 @@ export function App() {
     };
   }, []);
 
+  // Lock background page scroll & Lenis whenever Admin modal is open (runs after Lenis init)
+  useEffect(() => {
+    if (adminOpen) {
+      setAutoTourActive(false);
+      lenisRef.current?.stop();
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      lenisRef.current?.start();
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    return () => {
+      lenisRef.current?.start();
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [adminOpen]);
+
   // Film-icon Slow Guided Auto-Tour (smooth continuous slow slide down the entire site)
   useEffect(() => {
     if (!autoTourActive) return;

@@ -377,8 +377,14 @@ export function AdminSceneStudio({
   const activeScene = journey[Math.min(editingSceneIdx, journey.length - 1)];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/65 backdrop-blur-sm p-2.5 sm:p-5">
-      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#111217]/96 p-4 sm:p-6 shadow-2xl space-y-5">
+    <div
+      data-lenis-prevent="true"
+      className="fixed inset-0 z-50 flex items-center justify-end bg-black/65 backdrop-blur-sm p-2.5 sm:p-5 overscroll-contain"
+    >
+      <div
+        data-lenis-prevent="true"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#111217]/96 p-4 sm:p-6 shadow-2xl space-y-5"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2.5">
