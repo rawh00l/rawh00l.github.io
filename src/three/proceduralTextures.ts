@@ -329,24 +329,27 @@ export function createNorseRunicMandalaTexture(size = 512): THREE.CanvasTexture 
 }
 
 /**
- * Translucent Jarvis Holographic Blueprint Telemetry pane texture for Iron Man HUD.
+ * High-detail Jarvis Holographic Engineering & Reactor Diagnostics schematic plate (Iron Man HUD).
  */
 export function createJarvisBlueprintPlateTexture(size = 512): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(size);
   ctx.clearRect(0, 0, size, size);
 
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(18, 18, size - 36, size - 36);
+  ctx.fillStyle = 'rgba(8, 22, 38, 0.28)';
+  ctx.fillRect(16, 16, size - 32, size - 32);
 
-  // Corner ticks
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(16, 16, size - 32, size - 32);
+
+  // Corner CAD brackets
   ctx.strokeStyle = '#bae6fd';
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3;
   for (const [x, y, dx, dy] of [
-    [14, 14, 24, 24],
-    [size - 14, 14, -24, 24],
-    [14, size - 14, 24, -24],
-    [size - 14, size - 14, -24, -24],
+    [12, 12, 22, 22],
+    [size - 12, 12, -22, 22],
+    [12, size - 12, 22, -22],
+    [size - 12, size - 12, -22, -22],
   ]) {
     ctx.beginPath();
     ctx.moveTo(x + dx, y);
@@ -355,22 +358,67 @@ export function createJarvisBlueprintPlateTexture(size = 512): THREE.CanvasTextu
     ctx.stroke();
   }
 
-  // Concentric calibration dial & telemetry bars
+  // Calibration reticle + hex lattice diagnostics
   const c = size * 0.5;
-  ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
   ctx.lineWidth = 1.5;
-  for (const r of [0.18, 0.32, 0.41]) {
-    ctx.setLineDash(r === 0.32 ? [10, 6] : []);
+  for (const r of [0.14, 0.24, 0.34]) {
+    ctx.setLineDash(r === 0.24 ? [8, 5] : []);
     ctx.beginPath();
-    ctx.arc(c, c, size * r, 0, Math.PI * 2);
+    ctx.arc(c, c * 0.85, size * r, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.setLineDash([]);
 
-  ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
-  ctx.font = `600 ${Math.round(size * 0.032)}px monospace`;
-  ctx.fillText('MARK LXXXV // ARC OUTPUT 3.2 GJ/s', 34, 48);
-  ctx.fillText('JARVIS TELEMETRY // TARGET LOCKED', 34, size - 32);
+  // Signal waveform trace at bottom
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 36; x <= size - 36; x += 6) {
+    const t = (x - 36) / (size - 72);
+    const y = size * 0.78 + Math.sin(t * Math.PI * 8) * 18 * Math.sin(t * Math.PI);
+    if (x === 36) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
 
+  // Circuit bus trace lines
+  ctx.strokeStyle = 'rgba(186, 230, 253, 0.4)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(36, size * 0.14);
+  ctx.lineTo(size * 0.42, size * 0.14);
+  ctx.lineTo(size * 0.48, size * 0.19);
+  ctx.lineTo(size - 36, size * 0.19);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
+  ctx.font = `600 ${Math.round(size * 0.028)}px monospace`;
+  ctx.fillText('PALLADIUM-FREE SYNTHESIS // 3.2 GJ/s', 34, 42);
+  ctx.fillText('THERMAL: 294K • FLUX HARMONICS NOMINAL', 34, size - 28);
+
+  return finalizeTexture(canvas, false);
+}
+
+/**
+ * Silicon solar photovoltaic grid texture for Orbital Data Telemetry satellites.
+ */
+export function createSolarPanelTexture(size = 256): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(size);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#1e3a8a';
+  const cols = 8;
+  const rows = 4;
+  const cw = size / cols;
+  const ch = size / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      ctx.fillRect(c * cw + 2, r * ch + 2, cw - 4, ch - 4);
+    }
+  }
+  ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(1, 1, size - 2, size - 2);
   return finalizeTexture(canvas, false);
 }

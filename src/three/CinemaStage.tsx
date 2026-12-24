@@ -5,8 +5,10 @@ import { AdaptiveFpsController, detectDeviceProfile } from '../utils/devicePerfo
 import {
   createGrootBarkTexture,
   createNorseRunicMandalaTexture,
+  createPlanetTexture,
   createRadialGlowTexture,
   createSoftParticleTexture,
+  createSolarPanelTexture,
   createUruMetalTexture,
 } from './proceduralTextures';
 import {
@@ -544,58 +546,110 @@ export function CinemaStage({
       buildFighterPlane(0xff8c38, squadronGroup, new THREE.Vector3(2.3, -0.65, -1.8), 2.8),
     ];
 
-    // Entity Group B: Enhanced Neural Orbital Nodes (glass core + solar pods)
+    // Entity Group B: Realistic Neural Data Orbit (Earth Core + Synaptic Beams + 3D Telemetry Satellites)
     const orbitalGroup = new THREE.Group();
     scene.add(orbitalGroup);
-    const coreGeo = new THREE.IcosahedronGeometry(1.12, 2);
-    const coreWire = new THREE.Mesh(
-      coreGeo,
-      new THREE.MeshBasicMaterial({ color: 0xa78bfa, wireframe: true, transparent: true, opacity: 0.48 })
-    );
-    const coreGlass = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.72, 2),
+
+    const earthDataTex = createPlanetTexture('earth', Math.min(deviceProfile.textureSize, 512));
+    const coreEarth = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 32, 32),
       new THREE.MeshPhysicalMaterial({
-        color: 0x6366f1,
-        emissive: 0x4338ca,
-        emissiveIntensity: 0.55,
-        metalness: 0.35,
-        roughness: 0.12,
-        clearcoat: 1.0,
-        transparent: true,
-        opacity: 0.75,
+        map: earthDataTex,
+        roughness: 0.42,
+        metalness: 0.12,
+        clearcoat: 0.45,
       })
     );
-    orbitalGroup.add(coreWire, coreGlass);
-    const ringGeo = new THREE.TorusGeometry(3.4, 0.018, 10, 80);
-    const orbitRingA = new THREE.Mesh(
-      ringGeo,
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 })
+    const coreWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.16, 2),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.24 })
     );
-    const orbitRingB = orbitRingA.clone();
+    const coreAtmo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.06, 28, 28),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        depthWrite: false,
+      })
+    );
+    orbitalGroup.add(coreEarth, coreWire, coreAtmo);
+
+    const orbitRingA = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6, 0.014, 8, 84),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+    );
+    orbitRingA.rotation.x = Math.PI * 0.45;
+    const orbitRingB = new THREE.Mesh(
+      new THREE.TorusGeometry(3.8, 0.014, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.34 })
+    );
     orbitRingB.rotation.x = Math.PI / 3;
     orbitRingB.rotation.y = Math.PI / 5;
     orbitalGroup.add(orbitRingA, orbitRingB);
-    const satNodes: THREE.Group[] = [];
-    const nodeCoreGeo = new THREE.OctahedronGeometry(0.14, 0);
-    const wingPanelGeo = new THREE.BoxGeometry(0.36, 0.02, 0.1);
-    const satCoreMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 0.85,
-      metalness: 0.7,
+
+    // Synaptic Data-Relay Beams linking satellites to Earth core & peer satellites
+    const synapticSegCount = 14; // 7 satellites to core + 7 satellite-to-satellite links
+    const synapticPos = new Float32Array(synapticSegCount * 6);
+    const synapticGeo = new THREE.BufferGeometry();
+    synapticGeo.setAttribute('position', new THREE.BufferAttribute(synapticPos, 3));
+    const synapticLines = new THREE.LineSegments(
+      synapticGeo,
+      new THREE.LineBasicMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.42,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    orbitalGroup.add(synapticLines);
+
+    // Real 3D Telemetry Satellites (Kapton gold bus + textured photovoltaic wings + parabolic dish + blinking beacon)
+    const satNodes: { root: THREE.Group; radius: number; tilt: number; speed: number; phase: number }[] = [];
+    const solarTex = createSolarPanelTexture(128);
+    const kaptonGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      metalness: 0.92,
+      roughness: 0.24,
     });
-    const satPanelMat = new THREE.MeshStandardMaterial({
-      color: 0x1e3a8a,
+    const solarWingMat = new THREE.MeshStandardMaterial({
+      map: solarTex,
+      metalness: 0.55,
+      roughness: 0.2,
+    });
+    const dishMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
       metalness: 0.85,
-      roughness: 0.18,
+      roughness: 0.22,
+      side: THREE.DoubleSide,
     });
-    for (let s = 0; s < 6; s++) {
+    const satCount = 7;
+    for (let s = 0; s < satCount; s++) {
       const satPod = new THREE.Group();
-      const m = new THREE.Mesh(nodeCoreGeo, satCoreMat);
-      const wing = new THREE.Mesh(wingPanelGeo, satPanelMat);
-      satPod.add(m, wing);
+      const bus = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.22), kaptonGoldMat);
+      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.015, 0.16), solarWingMat);
+      wingL.position.x = -0.34;
+      const wingR = wingL.clone();
+      wingR.position.x = 0.34;
+      const dish = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.08, 12, 1, true), dishMat);
+      dish.rotation.x = Math.PI * 0.5;
+      dish.position.z = 0.14;
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.032, 8, 8),
+        new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? 0x38bdf8 : 0xa78bfa })
+      );
+      beacon.position.y = 0.12;
+      satPod.add(bus, wingL, wingR, dish, beacon);
       orbitalGroup.add(satPod);
-      satNodes.push(satPod);
+      satNodes.push({
+        root: satPod,
+        radius: s % 2 === 0 ? 2.6 : 3.8,
+        tilt: (s % 3 - 1) * 0.45,
+        speed: s % 2 === 0 ? 0.58 : -0.38,
+        phase: (s / satCount) * Math.PI * 2,
+      });
     }
 
     // Entity Group C: High-Detail Procedural Planetary Solar System
@@ -627,28 +681,56 @@ export function CinemaStage({
     waveSolidMesh.position.z = -0.02;
     waveGroup.add(waveMesh, waveSolidMesh);
 
-    // Entity Group E: Bio / Data Double Helix (2D Ladder -> 3D Glowing Nucleotide Helix)
+    // Entity Group E: Bio / Data Double Helix (Zero-Glitch Continuous Strands + Clean Vector Rungs)
     const helixGroup = new THREE.Group();
     scene.add(helixGroup);
+    const helixCount = 22;
     const helixNodes: { a: THREE.Mesh; b: THREE.Mesh; bar: THREE.Mesh; y: number; phase: number }[] = [];
-    const sphereBaseGeo = new THREE.SphereGeometry(0.115, 16, 16);
-    const barBaseGeo = new THREE.CylinderGeometry(0.02, 0.02, 1.35, 8);
-    barBaseGeo.rotateZ(Math.PI / 2);
+    const sphereBaseGeo = new THREE.SphereGeometry(0.125, 18, 18);
+    const barBaseGeo = new THREE.CylinderGeometry(0.022, 0.022, 1.0, 10);
+    barBaseGeo.rotateZ(Math.PI / 2); // aligned along X axis (unit length 1.0)
+
     const matHelixA = new THREE.MeshPhysicalMaterial({
       color: 0xc084fc,
-      emissive: 0x9333ea,
-      emissiveIntensity: 0.62,
-      clearcoat: 0.85,
+      emissive: 0x7e22ce,
+      emissiveIntensity: 0.55,
+      roughness: 0.18,
+      clearcoat: 0.9,
     });
     const matHelixB = new THREE.MeshPhysicalMaterial({
       color: 0x22d3ee,
-      emissive: 0x0891b2,
-      emissiveIntensity: 0.62,
-      clearcoat: 0.85,
+      emissive: 0x0e7490,
+      emissiveIntensity: 0.55,
+      roughness: 0.18,
+      clearcoat: 0.9,
     });
-    const matBar = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 });
-    for (let h = 0; h < 20; h++) {
-      const y = (h - 9.5) * 0.3;
+    const matBar = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      emissive: 0x334155,
+      emissiveIntensity: 0.3,
+      metalness: 0.6,
+      roughness: 0.3,
+    });
+
+    const strandAPos = new Float32Array(helixCount * 3);
+    const strandBPos = new Float32Array(helixCount * 3);
+    const strandAGeo = new THREE.BufferGeometry();
+    strandAGeo.setAttribute('position', new THREE.BufferAttribute(strandAPos, 3));
+    const strandBGeo = new THREE.BufferGeometry();
+    strandBGeo.setAttribute('position', new THREE.BufferAttribute(strandBPos, 3));
+
+    const strandLineA = new THREE.Line(
+      strandAGeo,
+      new THREE.LineBasicMaterial({ color: 0xd8b4fe, transparent: true, opacity: 0.85 })
+    );
+    const strandLineB = new THREE.Line(
+      strandBGeo,
+      new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.85 })
+    );
+    helixGroup.add(strandLineA, strandLineB);
+
+    for (let h = 0; h < helixCount; h++) {
+      const y = (h - (helixCount - 1) * 0.5) * 0.34;
       const a = new THREE.Mesh(sphereBaseGeo, matHelixA);
       const b = new THREE.Mesh(sphereBaseGeo, matHelixB);
       const bar = new THREE.Mesh(barBaseGeo, matBar);
@@ -656,8 +738,12 @@ export function CinemaStage({
       b.position.y = y;
       bar.position.y = y;
       helixGroup.add(a, b, bar);
-      helixNodes.push({ a, b, bar, y, phase: h * 0.46 });
+      helixNodes.push({ a, b, bar, y, phase: h * 0.42 });
     }
+    const _hxX = new THREE.Vector3(1, 0, 0);
+    const _hxA = new THREE.Vector3();
+    const _hxB = new THREE.Vector3();
+    const _hxDir = new THREE.Vector3();
 
     // Entity Group F: Gradient Shader Aurora Borealis Curtains
     const auroraGroup = new THREE.Group();
@@ -1731,24 +1817,49 @@ export function CinemaStage({
       }
 
       if (showHelix) {
-        helixGroup.scale.setScalar(lerp(0.42, 0.95, morph3D));
+        helixGroup.scale.setScalar(lerp(0.38, 1.08, morph3D));
         helixGroup.position.lerpVectors(
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, camera.position.z - 8.2),
+          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, camera.position.z - 8.4),
           morph3D
         );
-        helixGroup.rotation.z = lerp(0.25, -0.3 + mouse.x * 0.2, morph3D);
-        const twist = elapsed * (1.4 * cfg.flightSpeed + Math.min(1.6, scrollVelSmooth * 4));
-        helixNodes.forEach((n) => {
-          const depthScale = lerp(0.05, 0.68, morph3D);
-          const angle = n.phase + twist * morph3D;
-          const x = Math.cos(angle) * 0.68;
-          const z = Math.sin(angle) * depthScale;
+        helixGroup.rotation.z = lerp(0.18, -0.35 + mouse.x * 0.22, morph3D);
+        helixGroup.rotation.x = lerp(0, -mouse.y * 0.16, morph3D);
+
+        const twist = elapsed * 1.15 * cfg.flightSpeed + scrollVelSmooth * 2.5;
+        const radius = 0.88;
+        helixNodes.forEach((n, idx) => {
+          // Flat sine/cosine phase smoothly unfolds into helical depth without discontinuous flips
+          const angle = n.phase + twist;
+          const x = Math.cos(angle) * radius;
+          const z = Math.sin(angle) * radius * morph3D;
+
           n.a.position.set(x, n.y, z);
           n.b.position.set(-x, n.y, -z);
-          n.bar.rotation.y = -Math.atan2(z, x);
-          n.bar.scale.x = Math.hypot(x, z) / 0.68;
+
+          strandAPos[idx * 3] = x;
+          strandAPos[idx * 3 + 1] = n.y;
+          strandAPos[idx * 3 + 2] = z;
+          strandBPos[idx * 3] = -x;
+          strandBPos[idx * 3 + 1] = n.y;
+          strandBPos[idx * 3 + 2] = -z;
+
+          _hxA.set(x, n.y, z);
+          _hxB.set(-x, n.y, -z);
+          _hxDir.subVectors(_hxB, _hxA);
+          const span = _hxDir.length();
+          if (span > 0.02) {
+            n.bar.visible = true;
+            n.bar.position.set(0, n.y, 0);
+            _hxDir.divideScalar(span);
+            n.bar.quaternion.setFromUnitVectors(_hxX, _hxDir);
+            n.bar.scale.set(span, 1, 1);
+          } else {
+            n.bar.visible = false;
+          }
         });
+        strandAGeo.attributes.position.needsUpdate = true;
+        strandBGeo.attributes.position.needsUpdate = true;
       }
 
       if (showAurora) {
@@ -1769,23 +1880,52 @@ export function CinemaStage({
       }
 
       if (showOrbital) {
-        const orbScale = lerp(0.36, 1.15, morph3D);
+        const orbScale = lerp(0.32, 1.08, morph3D);
         orbitalGroup.scale.setScalar(orbScale);
         orbitalGroup.position.lerpVectors(
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 1.1, -mouse.y * 0.6, camera.position.z - 8.5),
+          new THREE.Vector3(mouse.x * 0.95, -mouse.y * 0.45, camera.position.z - 8.8),
           morph3D
         );
-        coreWire.rotation.y = elapsed * 0.4 * cfg.flightSpeed;
-        coreWire.rotation.x = elapsed * 0.25 * cfg.flightSpeed;
-        coreGlass.rotation.y = -elapsed * 0.55 * cfg.flightSpeed;
-        orbitRingA.rotation.z = elapsed * 0.5 * cfg.flightSpeed;
-        orbitRingB.rotation.z = -elapsed * 0.35 * cfg.flightSpeed;
-        satNodes.forEach((n, idx) => {
-          const a = elapsed * (0.6 + idx * 0.1) * cfg.flightSpeed + idx * ((Math.PI * 2) / 6);
-          n.position.set(Math.cos(a) * 3.4, Math.sin(a * 1.3) * 1.15, Math.sin(a) * 3.4);
-          n.lookAt(0, 0, 0);
+        orbitalGroup.rotation.y = lerp(0, mouse.x * 0.22, morph3D);
+        orbitalGroup.rotation.x = lerp(0, -mouse.y * 0.16, morph3D);
+
+        coreEarth.rotation.y = elapsed * 0.22 * cfg.flightSpeed;
+        coreWire.rotation.y = -elapsed * 0.18 * cfg.flightSpeed;
+        coreWire.rotation.x = elapsed * 0.12 * cfg.flightSpeed;
+        orbitRingA.rotation.z = elapsed * 0.25 * cfg.flightSpeed;
+        orbitRingB.rotation.z = -elapsed * 0.2 * cfg.flightSpeed;
+
+        satNodes.forEach((sat, idx) => {
+          const a = elapsed * sat.speed * cfg.flightSpeed + sat.phase;
+          const sx = Math.cos(a) * sat.radius;
+          const sy = Math.sin(a) * sat.radius * Math.sin(sat.tilt) * morph3D;
+          const sz = Math.sin(a) * sat.radius * Math.cos(sat.tilt) * morph3D;
+          sat.root.position.set(sx, sy, sz);
+          sat.root.lookAt(0, 0, 0);
+
+          // Link satellite -> Earth core
+          synapticPos[idx * 6] = sx;
+          synapticPos[idx * 6 + 1] = sy;
+          synapticPos[idx * 6 + 2] = sz;
+          synapticPos[idx * 6 + 3] = 0;
+          synapticPos[idx * 6 + 4] = 0;
+          synapticPos[idx * 6 + 5] = 0;
         });
+
+        // Link adjacent satellites in mesh network
+        for (let idx = 0; idx < satNodes.length; idx++) {
+          const next = satNodes[(idx + 1) % satNodes.length];
+          const cur = satNodes[idx];
+          const base = (satNodes.length + idx) * 6;
+          synapticPos[base] = cur.root.position.x;
+          synapticPos[base + 1] = cur.root.position.y;
+          synapticPos[base + 2] = cur.root.position.z;
+          synapticPos[base + 3] = next.root.position.x;
+          synapticPos[base + 4] = next.root.position.y;
+          synapticPos[base + 5] = next.root.position.z;
+        }
+        synapticGeo.attributes.position.needsUpdate = true;
       }
 
       if (showPlanes) {

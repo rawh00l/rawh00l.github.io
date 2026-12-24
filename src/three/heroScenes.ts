@@ -5,10 +5,6 @@ import {
   createSoftParticleTexture,
 } from './proceduralTextures';
 
-function clamp01(v: number): number {
-  return Math.max(0, Math.min(1, v));
-}
-
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -313,181 +309,51 @@ export function createVishnuCosmicScene(scene: THREE.Scene, textureSize: number)
 }
 
 /**
- * 2. WAKANDA VIBRANIUM SAND & SCULPTED 3D FACETED PANTHER TOTEM (FULL-SPACE, ZERO STICKERS)
- * Wall-to-wall 28x18 Vibranium Sand wave ocean, flanking 3D kinetic Vibranium monolith pillars,
- * and an angular low-poly faceted obsidian 3D Panther Crest tracking the cursor.
+ * 2. WAKANDA VIBRANIUM SAND (PURE KINETIC WAVE FIELD — RESTORED CLEAN CLASSIC)
+ * Mesmerizing full-viewport violet-indigo Vibranium magnetic particle sand ocean reacting cleanly
+ * to pointer proximity and scroll velocity without boxy obelisks or totem silhouettes.
  */
 export function createWakandaPantherScene(scene: THREE.Scene, _textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
   scene.add(group);
 
-  // Full-Space 3D Interactive Vibranium Sand Waves (wall-to-wall 28x18 grid!)
-  const vibGeo = new THREE.PlaneGeometry(28, 18, 56, 38);
+  const vibGeo = new THREE.PlaneGeometry(24, 16, 54, 38);
   const vibMat = new THREE.PointsMaterial({
     color: 0xc084fc,
     map: createSoftParticleTexture(64),
-    size: 0.145,
+    size: 0.14,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.84,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const vibPoints = new THREE.Points(vibGeo, vibMat);
   group.add(vibPoints);
 
-  // Peripheral 3D Vibranium Obelisk Spires along left/right flanks for full-screen depth
-  const spireGroup = new THREE.Group();
-  group.add(spireGroup);
-  const spireMat = new THREE.MeshStandardMaterial({
-    color: 0x0f0b1c,
-    emissive: 0x7e22ce,
-    emissiveIntensity: 0.55,
-    metalness: 0.82,
-    roughness: 0.25,
-  });
-  const spires: { mesh: THREE.Mesh; baseH: number; phase: number }[] = [];
-  for (let i = 0; i < 10; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const baseH = 1.6 + (i % 3) * 0.75;
-    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, baseH, 6), spireMat);
-    spire.position.set(side * (3.6 + (i % 3) * 1.45), -0.9, -2.5 - Math.floor(i / 2) * 2.2);
-    spireGroup.add(spire);
-    spires.push({ mesh: spire, baseH, phase: i * 1.1 });
-  }
-
-  // Faceted Sculptural 3D Obsidian Panther Totem Crest (chiseled low-poly metal planes, NO spheres!)
-  const totemGroup = new THREE.Group();
-  group.add(totemGroup);
-
-  const obsidianMat = new THREE.MeshStandardMaterial({
-    color: 0x090812,
-    emissive: 0x3b0764,
-    emissiveIntensity: 0.35,
-    metalness: 0.88,
-    roughness: 0.22,
-    flatShading: true,
-  });
-  const vibGlowMat = new THREE.MeshStandardMaterial({
-    color: 0xf3e8ff,
-    emissive: 0xa855f7,
-    emissiveIntensity: 1.35,
-    metalness: 0.5,
-    roughness: 0.15,
-  });
-
-  // Faceted angular panther mask extrusion
-  const helmShape = new THREE.Shape();
-  helmShape.moveTo(0, 0.52);
-  helmShape.lineTo(0.28, 0.62);
-  helmShape.lineTo(0.54, 1.05); // sharp right ear
-  helmShape.lineTo(0.52, 0.35);
-  helmShape.lineTo(0.46, -0.22);
-  helmShape.lineTo(0.24, -0.68);
-  helmShape.lineTo(0, -0.82); // pointed chin
-  helmShape.lineTo(-0.24, -0.68);
-  helmShape.lineTo(-0.46, -0.22);
-  helmShape.lineTo(-0.52, 0.35);
-  helmShape.lineTo(-0.54, 1.05); // sharp left ear
-  helmShape.lineTo(-0.28, 0.62);
-  helmShape.closePath();
-
-  const helmMesh = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(helmShape, {
-      depth: 0.34,
-      bevelEnabled: true,
-      bevelThickness: 0.12,
-      bevelSize: 0.1,
-      bevelSegments: 2,
-    }),
-    obsidianMat
-  );
-  helmMesh.geometry.center();
-  totemGroup.add(helmMesh);
-
-  // Glowing Slanted Panther Eyes + Necklace Claws around totem neck
-  const eyeShape = new THREE.Shape();
-  eyeShape.moveTo(-0.14, 0.02);
-  eyeShape.lineTo(0.11, -0.05);
-  eyeShape.lineTo(0.15, 0.01);
-  eyeShape.lineTo(-0.08, 0.08);
-  eyeShape.closePath();
-  const eyeGeo = new THREE.ShapeGeometry(eyeShape);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf5d0fe });
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(-0.22, 0.06, 0.3);
-  const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeR.scale.x = -1;
-  eyeR.position.set(0.22, 0.06, 0.3);
-  totemGroup.add(eyeL, eyeR);
-
-  for (let i = -3; i <= 3; i++) {
-    const a = i * 0.24;
-    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.24, 4), vibGlowMat);
-    claw.position.set(Math.sin(a) * 0.68, -0.95 + (1 - Math.cos(a)) * 0.35, 0.18);
-    claw.rotation.z = -a * 0.7 + Math.PI;
-    totemGroup.add(claw);
-  }
-
-  // 3D Violet Kinetic Shockwave Ring
-  const kineticWaveMat = new THREE.MeshBasicMaterial({
-    color: 0xd8b4fe,
-    transparent: true,
-    opacity: 0,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const kineticWave = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.08, 56), kineticWaveMat);
-  totemGroup.add(kineticWave);
-
-  let energyCharge = 0;
-
   return {
     group,
-    update: ({ elapsed, dt, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ, isMobile }) => {
-      vibPoints.scale.setScalar(lerp(0.16, 1.0, morph3D));
-      vibPoints.position.lerpVectors(
-        figWorldCenter.clone().add(new THREE.Vector3(0, -0.22, 0)),
-        new THREE.Vector3(0, -1.75, cameraZ - 10.5),
+    update: ({ elapsed, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ }) => {
+      group.scale.setScalar(lerp(0.18, 1.05, morph3D));
+      group.position.lerpVectors(
+        figWorldCenter,
+        new THREE.Vector3(0, -1.55, cameraZ - 9.8),
         morph3D
       );
-      vibPoints.rotation.x = lerp(0, -Math.PI / 2.55, morph3D);
+      group.rotation.x = lerp(0, -Math.PI / 2.6, morph3D);
 
       const vAttr = vibGeo.attributes.position as THREE.BufferAttribute;
+      const ampBoost = 1 + Math.min(0.45, scrollVel * 1.4);
       for (let i = 0; i < vAttr.count; i++) {
         const x = vAttr.getX(i);
         const y = vAttr.getY(i);
-        const dist = Math.hypot(x - mouse.x * 6, y + mouse.y * 4);
-        const ripple =
-          Math.sin(dist * 0.95 - elapsed * 2.9 * speed) * 0.68 +
-          Math.cos(x * 0.35 + elapsed * 1.1) * 0.35;
-        vAttr.setZ(i, ripple * lerp(0.03, 1.05, morph3D));
+        const dist = Math.hypot(x - mouse.x * 5.0, y + mouse.y * 3.8);
+        const pulse =
+          (Math.sin(dist * 1.15 - elapsed * 3.1 * speed) * 0.65 +
+            Math.cos(x * 0.48 + elapsed * 1.2) * 0.35) *
+          ampBoost;
+        vAttr.setZ(i, pulse * lerp(0.03, 1.02, morph3D));
       }
       vAttr.needsUpdate = true;
-
-      spireGroup.visible = morph3D > 0.1;
-      spireGroup.position.z = cameraZ - 8.5;
-      spires.forEach((sp) => {
-        const s = 0.75 + Math.sin(elapsed * 2.4 * speed + sp.phase) * 0.28 + Math.min(0.4, scrollVel * 1.5);
-        sp.mesh.scale.y = s * morph3D;
-      });
-
-      const impulse = Math.hypot(mouse.x, mouse.y) * 0.28 + scrollVel * 8.0;
-      energyCharge = clamp01(lerp(energyCharge, clamp01(0.25 + impulse), dt * 4.5));
-
-      totemGroup.position.lerpVectors(
-        figWorldCenter.clone().add(new THREE.Vector3(0, 0.12, 0.18)),
-        new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.28 + 0.35, cameraZ - 10.2),
-        morph3D
-      );
-      totemGroup.scale.setScalar(lerp(0.42, isMobile ? 1.15 : 1.55, morph3D));
-      totemGroup.rotation.y = lerp(0, mouse.x * 0.36, morph3D);
-      totemGroup.rotation.x = lerp(0, -mouse.y * 0.22, morph3D);
-
-      vibGlowMat.emissiveIntensity = 0.9 + energyCharge * 1.8;
-      const shockCycle = (elapsed * 0.65 * speed) % 1;
-      kineticWave.scale.setScalar(0.6 + shockCycle * 3.8);
-      kineticWaveMat.opacity = morph3D * (1 - shockCycle) * (0.2 + energyCharge * 0.45);
     },
   };
 }
@@ -726,146 +592,142 @@ export function createSpiderManScene(scene: THREE.Scene, _textureSize: number): 
 }
 
 /**
- * 4. IRON MAN MARK-85 HELMET + ARC REACTOR & FULL-SPACE JARVIS HUD
- * Zero humanoid torso — crisp 3D Mark-85 Helmet & glowing Arc Reactor turbine
- * embedded inside a full-screen Jarvis visor telemetry array.
+ * 4. REALISTIC PALLADIUM / NEW-ELEMENT 3D ARC REACTOR & JARVIS TECH SCHEMATICS (NO HELMET, NO TRIANGLE)
+ * Detailed 10-coil electromagnetic fusion reactor core flanked by full-screen translucent
+ * Stark diagnostics glass panes and multi-axis orbital radar rings.
  */
 export function createIronManScene(scene: THREE.Scene, textureSize: number): HeroSceneHandle {
   const group = new THREE.Group();
   scene.add(group);
 
-  const hotRodRedMat = new THREE.MeshPhysicalMaterial({
-    color: 0xb91c1c,
-    emissive: 0x450a0a,
-    emissiveIntensity: 0.22,
-    metalness: 0.88,
-    roughness: 0.16,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
+  const brushedSteelMat = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    metalness: 0.92,
+    roughness: 0.22,
   });
-  const titaniumGoldMat = new THREE.MeshPhysicalMaterial({
-    color: 0xfbbf24,
+  const darkHousingMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    metalness: 0.86,
+    roughness: 0.32,
+  });
+  const copperCoilMat = new THREE.MeshStandardMaterial({
+    color: 0xd97706,
     emissive: 0x78350f,
     emissiveIntensity: 0.2,
-    metalness: 0.92,
-    roughness: 0.14,
-    clearcoat: 0.9,
+    metalness: 0.9,
+    roughness: 0.18,
   });
-  const gunmetalMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    metalness: 0.85,
-    roughness: 0.3,
-  });
-  const arcCyanMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
-  const arcRingMat = new THREE.MeshStandardMaterial({
-    color: 0x7dd3fc,
+  const arcPlasmaMat = new THREE.MeshStandardMaterial({
+    color: 0xe0f2fe,
     emissive: 0x0ea5e9,
-    emissiveIntensity: 1.45,
+    emissiveIntensity: 1.55,
+    metalness: 0.2,
+    roughness: 0.1,
   });
 
-  // A. Precision 3D Mark-85 Helmet Core
-  const helmetGroup = new THREE.Group();
-  helmetGroup.position.set(0, 0.32, 0.1);
-  group.add(helmetGroup);
-
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 24), hotRodRedMat);
-  crown.scale.set(0.86, 1.06, 1.02);
-  helmetGroup.add(crown);
-
-  const cheekArmorL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.42, 8), hotRodRedMat);
-  cheekArmorL.position.set(-0.28, -0.14, 0.12);
-  cheekArmorL.rotation.z = 0.22;
-  const cheekArmorR = cheekArmorL.clone();
-  cheekArmorR.position.x = 0.28;
-  cheekArmorR.rotation.z = -0.22;
-  helmetGroup.add(cheekArmorL, cheekArmorR);
-
-  const faceShape = new THREE.Shape();
-  faceShape.moveTo(-0.2, 0.26);
-  faceShape.lineTo(0.2, 0.26);
-  faceShape.lineTo(0.22, 0.05);
-  faceShape.lineTo(0.14, -0.28);
-  faceShape.lineTo(-0.14, -0.28);
-  faceShape.lineTo(-0.22, 0.05);
-  faceShape.closePath();
-  const faceplate = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(faceShape, {
-      depth: 0.11,
-      bevelEnabled: true,
-      bevelSize: 0.02,
-      bevelThickness: 0.025,
-    }),
-    titaniumGoldMat
-  );
-  faceplate.position.set(0, -0.02, 0.33);
-  helmetGroup.add(faceplate);
-
-  const slitGeo = new THREE.BoxGeometry(0.135, 0.04, 0.06);
-  const eyeSlitL = new THREE.Mesh(slitGeo, arcCyanMat);
-  eyeSlitL.position.set(-0.11, 0.05, 0.465);
-  eyeSlitL.rotation.z = -0.16;
-  const eyeSlitR = new THREE.Mesh(slitGeo, arcCyanMat);
-  eyeSlitR.position.set(0.11, 0.05, 0.465);
-  eyeSlitR.rotation.z = 0.16;
-  helmetGroup.add(eyeSlitL, eyeSlitR);
-
-  // B. Floating 3D Arc Reactor Turbine Module
+  // A. Authentic 3D Arc Reactor Assembly (no helmet, no play-button triangle!)
   const reactorGroup = new THREE.Group();
-  reactorGroup.position.set(0, -0.58, 0.28);
   group.add(reactorGroup);
 
-  const outerCase = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.055, 16, 48), gunmetalMat);
-  const coilRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 12, 42), titaniumGoldMat);
-  const plasmaRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 12, 36), arcRingMat);
-  const triCore = new THREE.Mesh(new THREE.CircleGeometry(0.16, 3), arcCyanMat);
-  triCore.rotation.z = -Math.PI * 0.5;
-  triCore.position.z = 0.02;
+  const reactorPointLight = new THREE.PointLight(0x38bdf8, 2.2, 16);
+  reactorPointLight.position.set(0, 0, 1.0);
+  reactorGroup.add(reactorPointLight);
+
+  // Machined dark stator base chassis + outer brushed titanium casing ring
+  const chassisRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.12, 18, 64), darkHousingMat);
+  const innerBevelRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.055, 14, 56), brushedSteelMat);
+  const plasmaTubeRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.048, 16, 64), arcPlasmaMat);
+  plasmaTubeRing.position.z = 0.03;
+
+  // Recessed central turbine hub + circular iris ring (not a triangle!)
+  const coreDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.12, 32), darkHousingMat);
+  coreDisc.rotation.x = Math.PI * 0.5;
+  const centerPlasmaRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 12, 48), arcPlasmaMat);
+  centerPlasmaRing.position.z = 0.07;
+  const centerAperture = new THREE.Mesh(
+    new THREE.CircleGeometry(0.18, 32),
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd })
+  );
+  centerAperture.position.z = 0.06;
+
+  reactorGroup.add(
+    chassisRing,
+    innerBevelRing,
+    plasmaTubeRing,
+    coreDisc,
+    centerPlasmaRing,
+    centerAperture
+  );
+
+  // 10 Copper Transformer Coil Brackets clamped radially around the Arc Reactor stator
+  const coilGeo = new THREE.BoxGeometry(0.13, 0.24, 0.22);
+  const bracketGeo = new THREE.BoxGeometry(0.06, 0.28, 0.25);
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2;
+    const holder = new THREE.Group();
+    holder.position.set(Math.cos(ang) * 0.84, Math.sin(ang) * 0.84, 0.02);
+    holder.rotation.z = ang - Math.PI * 0.5;
+    const copperCoil = new THREE.Mesh(coilGeo, copperCoilMat);
+    const clip = new THREE.Mesh(bracketGeo, brushedSteelMat);
+    holder.add(copperCoil, clip);
+    reactorGroup.add(holder);
+  }
+
+  // Radial dark steel spokes connecting inner hub to stator
+  const spokeGeo = new THREE.BoxGeometry(0.028, 0.46, 0.08);
+  for (let s = 0; s < 8; s++) {
+    const ang = (s / 8) * Math.PI * 2;
+    const spoke = new THREE.Mesh(spokeGeo, brushedSteelMat);
+    spoke.position.set(Math.cos(ang) * 0.46, Math.sin(ang) * 0.46, 0.04);
+    spoke.rotation.z = ang - Math.PI * 0.5;
+    reactorGroup.add(spoke);
+  }
 
   const arcGlowTex = createRadialGlowTexture(
-    'rgba(224, 242, 254, 0.92)',
-    'rgba(56, 189, 248, 0.48)',
+    'rgba(224, 242, 254, 0.88)',
+    'rgba(56, 189, 248, 0.36)',
     'rgba(14, 165, 233, 0.0)',
     textureSize
   );
   const arcGlowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 1.9),
+    new THREE.PlaneGeometry(3.2, 3.2),
     new THREE.MeshBasicMaterial({
       map: arcGlowTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.62,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
     })
   );
-  arcGlowPlane.position.z = 0.05;
-  reactorGroup.add(outerCase, coilRing, plasmaRing, triCore, arcGlowPlane);
+  arcGlowPlane.position.z = -0.05;
+  reactorGroup.add(arcGlowPlane);
 
-  // C. Wide Full-Screen Jarvis Holographic CAD Panels + Outer Peripheral HUD Rings
+  // B. Full-Space Static+3D Realistic Engineering Schematics & Holographic Radar Rings
   const jarvisTex = createJarvisBlueprintPlateTexture(Math.min(512, textureSize));
   const cadMat = new THREE.MeshBasicMaterial({
     map: jarvisTex,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.52,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const cadLeft = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), cadMat);
-  cadLeft.position.set(-2.9, 0.1, -0.8);
-  const cadRight = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), cadMat);
-  cadRight.position.set(2.9, 0.1, -0.8);
+  const cadLeft = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), cadMat);
+  cadLeft.position.set(-3.1, 0.15, -0.9);
+  const cadRight = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), cadMat);
+  cadRight.position.set(3.1, -0.1, -0.9);
   group.add(cadLeft, cadRight);
 
   const hudRings: THREE.Mesh[] = [];
   for (let k = 0; k < 5; k++) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.25 + k * 0.75, 0.014, 8, 72),
+      new THREE.TorusGeometry(1.4 + k * 0.72, 0.014, 8, 72),
       new THREE.MeshBasicMaterial({
         color: k % 2 === 0 ? 0x38bdf8 : 0xbae6fd,
         wireframe: k === 3,
         transparent: true,
-        opacity: k > 2 ? 0.34 : 0.56,
+        opacity: k > 2 ? 0.32 : 0.54,
         blending: THREE.AdditiveBlending,
       })
     );
@@ -876,33 +738,31 @@ export function createIronManScene(scene: THREE.Scene, textureSize: number): Her
   return {
     group,
     update: ({ elapsed, morph3D, speed, mouse, scrollVel, figWorldCenter, cameraZ }) => {
-      group.scale.setScalar(lerp(0.42, 1.08, morph3D));
+      group.scale.setScalar(lerp(0.42, 1.05, morph3D));
       group.position.lerpVectors(
         figWorldCenter,
-        new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, cameraZ - 8.0),
+        new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.38, cameraZ - 8.2),
         morph3D
       );
 
-      helmetGroup.rotation.y = lerp(0.14, mouse.x * 0.42, morph3D);
-      helmetGroup.rotation.x = lerp(0, -mouse.y * 0.24, morph3D);
-      helmetGroup.position.y = 0.32 + Math.sin(elapsed * 1.6 * speed) * 0.06 * morph3D;
+      reactorGroup.rotation.y = lerp(0, mouse.x * 0.4, morph3D);
+      reactorGroup.rotation.x = lerp(0, -mouse.y * 0.28, morph3D);
+      reactorGroup.rotation.z = elapsed * 0.18 * speed;
 
-      reactorGroup.rotation.z = elapsed * 0.55 * speed;
-      reactorGroup.rotation.y = lerp(0, mouse.x * 0.25, morph3D);
-      const repulse = 1 + Math.sin(elapsed * 5 * speed) * 0.12 + Math.min(0.3, scrollVel * 1.2);
+      const repulse = 0.92 + Math.sin(elapsed * 4.2 * speed) * 0.08 + Math.min(0.22, scrollVel * 0.9);
       arcGlowPlane.scale.setScalar(repulse);
-      arcRingMat.emissiveIntensity = 1.25 + Math.sin(elapsed * 4 * speed) * 0.35;
+      arcPlasmaMat.emissiveIntensity = 1.35 + Math.sin(elapsed * 4 * speed) * 0.35;
 
       cadLeft.visible = morph3D > 0.12;
       cadRight.visible = morph3D > 0.12;
-      cadLeft.rotation.y = lerp(0, 0.42 + mouse.x * 0.18, morph3D);
-      cadRight.rotation.y = lerp(0, -0.42 + mouse.x * 0.18, morph3D);
+      cadLeft.rotation.y = lerp(0, 0.4 + mouse.x * 0.16, morph3D);
+      cadRight.rotation.y = lerp(0, -0.4 + mouse.x * 0.16, morph3D);
 
       hudRings.forEach((ring, k) => {
         ring.position.z = lerp(0, (k - 2) * 0.65, morph3D);
-        ring.rotation.x = lerp(0, Math.sin(elapsed * 0.65 + k) * 0.42 + mouse.y * 0.25, morph3D);
-        ring.rotation.y = lerp(0, Math.cos(elapsed * 0.55 + k) * 0.42 + mouse.x * 0.25, morph3D);
-        ring.rotation.z = elapsed * (k % 2 === 0 ? 0.62 : -0.82) * speed;
+        ring.rotation.x = lerp(0, Math.sin(elapsed * 0.6 + k) * 0.4 + mouse.y * 0.25, morph3D);
+        ring.rotation.y = lerp(0, Math.cos(elapsed * 0.5 + k) * 0.4 + mouse.x * 0.25, morph3D);
+        ring.rotation.z = elapsed * (k % 2 === 0 ? 0.45 : -0.62) * speed;
       });
     },
   };
