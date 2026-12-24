@@ -19,10 +19,13 @@ import { GitHubIcon } from './BrandIcons';
 import {
   PREBUILT_ENTITY_MODES,
   SCENE_PRESETS,
+  SEASONAL_OVERLAY_OPTIONS,
   type EntityMode,
   type SceneConfig,
   type ScenePresetId,
+  type SeasonalOverlay,
 } from '../data/sceneConfig';
+import type { QualityMode } from '../utils/devicePerformance';
 import type { SiteConfig, VisibleSections } from '../data/siteConfig';
 import type { DirectLink, ProjectReel, TimelineScene } from '../data/portfolioData';
 
@@ -212,7 +215,20 @@ export function AdminSceneStudio({
   };
 
   const applyPreset = (id: ScenePresetId) => {
-    onChange({ ...siteConfig, scene: { ...SCENE_PRESETS[id].config } });
+    const presetCfg = SCENE_PRESETS[id].config;
+    // Keep any additive seasonal overlay the admin already enabled unless the preset explicitly defines one
+    const preservedOverlay =
+      presetCfg.seasonalOverlay !== 'none'
+        ? presetCfg.seasonalOverlay
+        : scene.seasonalOverlay || 'none';
+    onChange({
+      ...siteConfig,
+      scene: {
+        ...presetCfg,
+        seasonalOverlay: preservedOverlay,
+        qualityMode: scene.qualityMode || 'auto',
+      },
+    });
   };
 
   const updateJourneyField = <K extends keyof TimelineScene>(
@@ -559,6 +575,71 @@ export function AdminSceneStudio({
                   </select>
                   <p className="text-[11px] text-[#8e8e93]">
                     {PREBUILT_ENTITY_MODES.find((m) => m.id === scene.entityMode)?.summary}
+                  </p>
+                </div>
+
+                {/* Additive Seasonal Weather Overlay (layers over ANY main animation) */}
+                <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#d4b475]">
+                    Seasonal Weather Layer (Stacks Over Any Animation)
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {SEASONAL_OVERLAY_OPTIONS.map((opt) => {
+                      const active = (scene.seasonalOverlay || 'none') === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => updateScene('seasonalOverlay', opt.id as SeasonalOverlay)}
+                          className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left text-[11px] transition-colors ${
+                            active
+                              ? 'border-[#d4b475]/60 bg-[#d4b475]/15 text-[#f5f5f7] font-semibold'
+                              : 'border-white/10 bg-white/[0.02] text-[#a1a1a6] hover:border-white/25'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93]">
+                    {SEASONAL_OVERLAY_OPTIONS.find((o) => o.id === (scene.seasonalOverlay || 'none'))?.summary}
+                  </p>
+                </div>
+
+                {/* Device-Adaptive Optimization Selector */}
+                <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#a1a1a6]">
+                    Device Performance Optimization
+                  </label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        { id: 'auto', label: 'Auto (AI)' },
+                        { id: 'ultra', label: 'Ultra' },
+                        { id: 'balanced', label: 'Balanced' },
+                        { id: 'lite', label: 'Lite' },
+                      ] as Array<{ id: QualityMode; label: string }>
+                    ).map((q) => {
+                      const active = (scene.qualityMode || 'auto') === q.id;
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => updateScene('qualityMode', q.id)}
+                          className={`cursor-pointer rounded-lg border px-2 py-1.5 text-[11px] font-mono-tech transition-colors ${
+                            active
+                              ? 'border-white/50 bg-white/15 text-white font-semibold'
+                              : 'border-white/10 bg-white/[0.02] text-[#a1a1a6] hover:border-white/25'
+                          }`}
+                        >
+                          {q.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93]">
+                    Auto dynamically adapts DPR &amp; particle budgets to CPU, memory, and live frame rate.
                   </p>
                 </div>
 

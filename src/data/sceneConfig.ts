@@ -1,3 +1,5 @@
+import type { QualityMode } from '../utils/devicePerformance';
+
 export type ScenePresetId =
   | 'titanium-cinema'
   | 'winter-arc'
@@ -33,9 +35,28 @@ export type EntityMode =
   | 'aurora-ribbons'
   | 'minimal-particles';
 
+export type SeasonalOverlay =
+  | 'none'
+  | 'winter-snow'
+  | 'monsoon-rain'
+  | 'autumn-embers'
+  | 'cosmic-stardust'
+  | 'aurora-veil';
+
+export const SEASONAL_OVERLAY_OPTIONS: Array<{ id: SeasonalOverlay; label: string; summary: string }> = [
+  { id: 'none', label: 'Off (Base Scene)', summary: 'Only the selected 3D hero/space scene renders.' },
+  { id: 'winter-snow', label: 'Winter Snowfall', summary: 'Gentle drifting 3D snow crystals layered on top of any animation.' },
+  { id: 'monsoon-rain', label: 'Monsoon Rain', summary: 'High-velocity rain streaks layered across the foreground/sky.' },
+  { id: 'autumn-embers', label: 'Golden Embers', summary: 'Warm glowing embers rising upwards around your active scene.' },
+  { id: 'cosmic-stardust', label: 'Cosmic Stardust', summary: 'Shimmering deep-space bokeh particles drifting in parallax.' },
+  { id: 'aurora-veil', label: 'Aurora Veil', summary: 'Translucent northern-lights ribbon undulating behind the stage.' },
+];
+
 export interface SceneConfig {
   preset: ScenePresetId;
   entityMode: EntityMode;
+  seasonalOverlay: SeasonalOverlay;
+  qualityMode: QualityMode;
   particleCount: number;
   flightSpeed: number;
   cameraFov: number;
@@ -57,6 +78,8 @@ export interface SceneConfig {
 export const DEFAULT_SCENE_CONFIG: SceneConfig = {
   preset: 'titanium-cinema',
   entityMode: 'squadron',
+  seasonalOverlay: 'none',
+  qualityMode: 'auto',
   particleCount: 650,
   flightSpeed: 1.0,
   cameraFov: 46,
@@ -78,14 +101,14 @@ export const DEFAULT_SCENE_CONFIG: SceneConfig = {
 export const PREBUILT_ENTITY_MODES: Array<{ id: EntityMode; label: string; summary: string }> = [
   { id: 'squadron', label: 'WWII Fighter Squadron (2D to 3D)', summary: 'Contoured aircraft lifting from 2D blueprint into 3D banked flight.' },
   { id: 'winter-squadron', label: 'Winter Arc Squadron + Snowfall', summary: 'Arctic fighter formation with frost contrails and falling snow.' },
-  { id: 'vishnu-cosmic-chakra', label: 'Lord Vishnu Cosmic Sudarshan Chakra', summary: 'Ramayana epic aesthetic: 16-ray Sudarshan Chakra, celestial lotus & cosmic blue aura.' },
+  { id: 'vishnu-cosmic-chakra', label: 'Lord Vishnu Cosmic Entity & Sudarshan Chakra', summary: 'Ramayana epic scale: colossal backlit Vishnu cosmic silhouette with 18-ray golden Sudarshan Chakra.' },
   { id: 'thor-golden-lightning', label: 'Thor Bifrost & Golden Lightning', summary: 'Wakanda Bifrost sky beam, Stormbreaker drop, volumetric golden lightning & Iron Man contrast.' },
-  { id: 'spider-web-matrix', label: 'Spider-Man 3D Web Matrix', summary: 'Tensile radial web lattice stretching into 3D depth with swinging web pendulum.' },
-  { id: 'stark-arc-hud', label: 'Iron Man Holographic Arc HUD', summary: '2D schematic separating into counter-rotating 3D cyan gyroscopes & core.' },
+  { id: 'spider-web-matrix', label: 'Spider-Man Sony-Style Web Swing', summary: 'Dynamic human-proportioned Spider-Man silhouette swinging through a 3D skyline web canyon.' },
+  { id: 'stark-arc-hud', label: 'Iron Man Mark-85 & Jarvis HUD', summary: 'Armored Mark-85 helmet/chest centerpiece with Arc Reactor core & holographic HUD.' },
   { id: 'doctor-strange-portal', label: 'Sling-Ring Mirror Portal', summary: '2D mystic mandala unfolding into spinning spark rings & Mirror Dimension shards.' },
   { id: 'quantum-realm-tunnel', label: 'Quantum Hyperspace Tunnel', summary: 'Concentric 2D rings expanding into a rushing 3D time-tunnel vortex.' },
-  { id: 'vibranium-sand', label: 'Wakanda Vibranium Sand', summary: 'Shimmering violet particle sand pulsing into sculpted 3D kinetic waves.' },
-  { id: 'solar-orrery', label: 'Planetary Solar Orrery (2D to 3D)', summary: 'Flat orbital diagram tilting into a 3D ringed planet & orbiting moons.' },
+  { id: 'vibranium-sand', label: 'Wakanda Vibranium Sand & Black Panther', summary: 'Kinetic Vibranium sand crests backed by a responsive glowing Black Panther silhouette.' },
+  { id: 'solar-orrery', label: 'Detailed Planetary Solar System', summary: 'Sun corona shader, procedural Mars/Earth+Moon/Jupiter/Saturn Cassini rings & asteroid belt.' },
   { id: 'dna-helix', label: 'Data / Bio Double Helix (2D to 3D)', summary: '2D ladder morphing into a rotating 3D glowing double helix.' },
   { id: 'cyber-grid-wave', label: 'Topographic Wave Terrain (2D to 3D)', summary: 'Flat grid extruding into a flowing 3D elevation landscape.' },
   { id: 'aurora-ribbons', label: 'Aurora Borealis Ribbons', summary: 'Shimmering multi-wave northern lights curtains overhead.' },
@@ -106,6 +129,7 @@ export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: 
       ...DEFAULT_SCENE_CONFIG,
       preset: 'winter-arc',
       entityMode: 'winter-squadron',
+      seasonalOverlay: 'winter-snow',
       particleCount: 950,
       flightSpeed: 0.85,
       trailOpacity: 0.48,
@@ -259,6 +283,7 @@ export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: 
       ...DEFAULT_SCENE_CONFIG,
       preset: 'aurora-winter',
       entityMode: 'aurora-ribbons',
+      seasonalOverlay: 'winter-snow',
       particleCount: 800,
       flightSpeed: 0.9,
       glassOpacity: 0.50,
@@ -354,6 +379,7 @@ export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: 
       ...DEFAULT_SCENE_CONFIG,
       preset: 'monsoon-storm',
       entityMode: 'squadron',
+      seasonalOverlay: 'monsoon-rain',
       particleCount: 1050,
       flightSpeed: 1.45,
       trailOpacity: 0.44,

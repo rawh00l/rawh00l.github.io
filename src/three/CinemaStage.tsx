@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { SceneConfig } from '../data/sceneConfig';
+import { AdaptiveFpsController, detectDeviceProfile } from '../utils/devicePerformance';
+import { createSoftParticleTexture } from './proceduralTextures';
+import {
+  createIronManScene,
+  createSpiderManScene,
+  createVishnuCosmicScene,
+  createWakandaPantherScene,
+} from './heroScenes';
+import { createDetailedSolarSystem, createSeasonalOverlaySystem } from './cosmicScenes';
 
 interface CinemaStageProps {
   scrollProgressRef: React.MutableRefObject<number>;
@@ -383,12 +392,19 @@ export function CinemaStage({
     const camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.1, 140);
     camera.position.set(0, 0.4, 12.2);
 
-    const isMobileViewport = window.innerWidth < 768;
-    const renderer = new THREE.WebGLRenderer({ antialias: !isMobileViewport, alpha: true, powerPreference: 'high-performance' });
+    const initialProfile = detectDeviceProfile(configRef.current.qualityMode || 'auto');
+    const isMobileViewport = initialProfile.isMobile;
+    const renderer = new THREE.WebGLRenderer({
+      antialias: initialProfile.antialias,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    const deviceProfile = detectDeviceProfile(configRef.current.qualityMode || 'auto', renderer.getContext());
+    const adaptiveFps = new AdaptiveFpsController(deviceProfile);
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport ? 1.25 : 1.75));
+    renderer.setPixelRatio(adaptiveFps.currentDpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.22;
     container.appendChild(renderer.domElement);
 
     const ambient = new THREE.AmbientLight(0xdce6f5, 0.62);
@@ -460,15 +476,18 @@ export function CinemaStage({
     pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     pGeo.setDrawRange(0, configRef.current.particleCount);
     const pMat = new THREE.PointsMaterial({
-      size: 0.065,
+      size: 0.095,
+      map: createSoftParticleTexture(64),
       vertexColors: true,
       transparent: true,
-      opacity: 0.66,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const particles = new THREE.Points(pGeo, pMat);
     scene.add(particles);
+
+    const seasonalOverlaySystem = createSeasonalOverlaySystem(scene);
 
     // Act II Illuminated Runway Grid
     const runwayGroup = new THREE.Group();
@@ -519,100 +538,111 @@ export function CinemaStage({
       buildFighterPlane(0xff8c38, squadronGroup, new THREE.Vector3(2.3, -0.65, -1.8), 2.8),
     ];
 
-    // Entity Group B: Orbital Data Nodes
+    // Entity Group B: Enhanced Neural Orbital Nodes (glass core + solar pods)
     const orbitalGroup = new THREE.Group();
     scene.add(orbitalGroup);
-    const coreGeo = new THREE.IcosahedronGeometry(1.15, 1);
+    const coreGeo = new THREE.IcosahedronGeometry(1.12, 2);
     const coreWire = new THREE.Mesh(
       coreGeo,
-      new THREE.MeshBasicMaterial({ color: 0xa78bfa, wireframe: true, transparent: true, opacity: 0.55 })
+      new THREE.MeshBasicMaterial({ color: 0xa78bfa, wireframe: true, transparent: true, opacity: 0.48 })
     );
-    orbitalGroup.add(coreWire);
-    const ringGeo = new THREE.TorusGeometry(2.1, 0.015, 8, 64);
+    const coreGlass = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.72, 2),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x6366f1,
+        emissive: 0x4338ca,
+        emissiveIntensity: 0.55,
+        metalness: 0.35,
+        roughness: 0.12,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.75,
+      })
+    );
+    orbitalGroup.add(coreWire, coreGlass);
+    const ringGeo = new THREE.TorusGeometry(2.15, 0.018, 10, 72);
     const orbitRingA = new THREE.Mesh(
       ringGeo,
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 })
     );
     const orbitRingB = orbitRingA.clone();
     orbitRingB.rotation.x = Math.PI / 3;
     orbitRingB.rotation.y = Math.PI / 5;
     orbitalGroup.add(orbitRingA, orbitRingB);
-    const satNodes: THREE.Mesh[] = [];
-    const nodeGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const satNodes: THREE.Group[] = [];
+    const nodeCoreGeo = new THREE.OctahedronGeometry(0.14, 0);
+    const wingPanelGeo = new THREE.BoxGeometry(0.36, 0.02, 0.1);
+    const satCoreMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.85,
+      metalness: 0.7,
+    });
+    const satPanelMat = new THREE.MeshStandardMaterial({
+      color: 0x1e3a8a,
+      metalness: 0.85,
+      roughness: 0.18,
+    });
     for (let s = 0; s < 6; s++) {
-      const m = new THREE.Mesh(
-        nodeGeo,
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.45 })
-      );
-      orbitalGroup.add(m);
-      satNodes.push(m);
+      const satPod = new THREE.Group();
+      const m = new THREE.Mesh(nodeCoreGeo, satCoreMat);
+      const wing = new THREE.Mesh(wingPanelGeo, satPanelMat);
+      satPod.add(m, wing);
+      orbitalGroup.add(satPod);
+      satNodes.push(satPod);
     }
 
-    // Entity Group C: Planetary Solar Orrery (2D Diagram -> 3D Tilted System)
-    const orreryGroup = new THREE.Group();
-    scene.add(orreryGroup);
-    const sunMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.55, 24, 24),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.75, roughness: 0.3 })
-    );
-    orreryGroup.add(sunMesh);
-    const planetPivots: { pivot: THREE.Group; radius: number; speed: number; mesh: THREE.Mesh }[] = [];
-    const planetSpecs = [
-      { r: 1.05, size: 0.13, color: 0x93c5fd, speed: 1.3, ringed: false },
-      { r: 1.65, size: 0.2, color: 0x60a5fa, speed: 0.82, ringed: true },
-      { r: 2.35, size: 0.16, color: 0xc084fc, speed: 0.54, ringed: false },
-    ];
-    for (const spec of planetSpecs) {
-      const track = new THREE.Mesh(
-        new THREE.TorusGeometry(spec.r, 0.008, 6, 64),
-        new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
-      );
-      track.rotation.x = Math.PI / 2;
-      orreryGroup.add(track);
-      const pivot = new THREE.Group();
-      const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(spec.size, 18, 18),
-        new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.3, roughness: 0.4 })
-      );
-      mesh.position.x = spec.r;
-      if (spec.ringed) {
-        const satRing = new THREE.Mesh(
-          new THREE.RingGeometry(spec.size * 1.4, spec.size * 2.3, 32),
-          new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
-        );
-        satRing.rotation.x = Math.PI / 2.6;
-        mesh.add(satRing);
-      }
-      pivot.add(mesh);
-      orreryGroup.add(pivot);
-      planetPivots.push({ pivot, radius: spec.r, speed: spec.speed, mesh });
-    }
+    // Entity Group C: High-Detail Procedural Planetary Solar System
+    const orreryScene = createDetailedSolarSystem(scene, deviceProfile.textureSize);
+    const orreryGroup = orreryScene.group;
 
-    // Entity Group D: Topographic Cyber Wave Terrain (2D CAD Plane -> 3D Undulating Mesh)
+    // Entity Group D: Topographic Cyber Wave Terrain (2D CAD Plane -> 3D Multi-Harmonic Undulating Surface)
     const waveGroup = new THREE.Group();
     scene.add(waveGroup);
-    const waveGeo = new THREE.PlaneGeometry(18, 14, 34, 28);
+    const waveGeo = new THREE.PlaneGeometry(18, 14, 38, 30);
     const waveMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.42,
     });
     const waveMesh = new THREE.Mesh(waveGeo, waveMat);
-    waveGroup.add(waveMesh);
+    const waveSolidMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.25,
+      metalness: 0.6,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide,
+    });
+    const waveSolidMesh = new THREE.Mesh(waveGeo, waveSolidMat);
+    waveSolidMesh.position.z = -0.02;
+    waveGroup.add(waveMesh, waveSolidMesh);
 
-    // Entity Group E: Bio / Data Double Helix (2D Ladder -> 3D Rotating Strand)
+    // Entity Group E: Bio / Data Double Helix (2D Ladder -> 3D Glowing Nucleotide Helix)
     const helixGroup = new THREE.Group();
     scene.add(helixGroup);
     const helixNodes: { a: THREE.Mesh; b: THREE.Mesh; bar: THREE.Mesh; y: number; phase: number }[] = [];
-    const sphereBaseGeo = new THREE.SphereGeometry(0.11, 12, 12);
-    const barBaseGeo = new THREE.CylinderGeometry(0.018, 0.018, 1.35, 6);
+    const sphereBaseGeo = new THREE.SphereGeometry(0.115, 16, 16);
+    const barBaseGeo = new THREE.CylinderGeometry(0.02, 0.02, 1.35, 8);
     barBaseGeo.rotateZ(Math.PI / 2);
-    const matHelixA = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x7e22ce, emissiveIntensity: 0.45 });
-    const matHelixB = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.45 });
-    const matBar = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.4 });
-    for (let h = 0; h < 18; h++) {
-      const y = (h - 8.5) * 0.32;
+    const matHelixA = new THREE.MeshPhysicalMaterial({
+      color: 0xc084fc,
+      emissive: 0x9333ea,
+      emissiveIntensity: 0.62,
+      clearcoat: 0.85,
+    });
+    const matHelixB = new THREE.MeshPhysicalMaterial({
+      color: 0x22d3ee,
+      emissive: 0x0891b2,
+      emissiveIntensity: 0.62,
+      clearcoat: 0.85,
+    });
+    const matBar = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 });
+    for (let h = 0; h < 20; h++) {
+      const y = (h - 9.5) * 0.3;
       const a = new THREE.Mesh(sphereBaseGeo, matHelixA);
       const b = new THREE.Mesh(sphereBaseGeo, matHelixB);
       const bar = new THREE.Mesh(barBaseGeo, matBar);
@@ -620,28 +650,54 @@ export function CinemaStage({
       b.position.y = y;
       bar.position.y = y;
       helixGroup.add(a, b, bar);
-      helixNodes.push({ a, b, bar, y, phase: h * 0.48 });
+      helixNodes.push({ a, b, bar, y, phase: h * 0.46 });
     }
 
-    // Entity Group F: Aurora Borealis Ribbons
+    // Entity Group F: Gradient Shader Aurora Borealis Curtains
     const auroraGroup = new THREE.Group();
     scene.add(auroraGroup);
-    const auroraRibbons: { mesh: THREE.Mesh; geo: THREE.PlaneGeometry; offset: number }[] = [];
-    const ribbonColors = [0x34d399, 0x22d3ee, 0x818cf8];
+    const auroraRibbons: { mesh: THREE.Mesh; geo: THREE.PlaneGeometry; offset: number; mat: THREE.ShaderMaterial }[] = [];
+    const ribbonPalettes: [number, number][] = [
+      [0x34d399, 0x22d3ee],
+      [0x22d3ee, 0x818cf8],
+      [0xa78bfa, 0x34d399],
+    ];
     for (let r = 0; r < 3; r++) {
-      const rGeo = new THREE.PlaneGeometry(24, 3.6, 48, 4);
-      const rMat = new THREE.MeshBasicMaterial({
-        color: ribbonColors[r],
+      const rGeo = new THREE.PlaneGeometry(26, 4.0, 52, 4);
+      const rMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uColA: { value: new THREE.Color(ribbonPalettes[r][0]) },
+          uColB: { value: new THREE.Color(ribbonPalettes[r][1]) },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uColA;
+          uniform vec3 uColB;
+          varying vec2 vUv;
+          void main() {
+            float fade = sin(vUv.x * 3.14159) * sin(vUv.y * 3.14159);
+            float curtain = 0.6 + 0.4 * sin(vUv.x * 18.0 + uTime * 1.1);
+            vec3 col = mix(uColA, uColB, 0.5 + 0.5 * cos(vUv.x * 6.0 - uTime * 0.7));
+            gl_FragColor = vec4(col, fade * curtain * 0.28);
+          }
+        `,
         transparent: true,
-        opacity: 0.16,
         side: THREE.DoubleSide,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       });
       const rMesh = new THREE.Mesh(rGeo, rMat);
-      rMesh.position.set(0, 1.4 + r * 0.75, -10 - r * 2.5);
+      rMesh.position.set(0, 1.3 + r * 0.8, -10 - r * 2.5);
       auroraGroup.add(rMesh);
-      auroraRibbons.push({ mesh: rMesh, geo: rGeo, offset: r * 1.7 });
+      auroraRibbons.push({ mesh: rMesh, geo: rGeo, offset: r * 1.7, mat: rMat });
     }
 
     // Entity Group G: Doctor Strange Sling-Ring & Mirror Dimension Portal
@@ -708,96 +764,17 @@ export function CinemaStage({
       quantumRings.push(qMesh);
     }
 
-    // Entity Group I: Iron Man Holographic Arc HUD
-    const starkGroup = new THREE.Group();
-    scene.add(starkGroup);
-    const starkCore = new THREE.Mesh(
-      new THREE.TorusGeometry(0.58, 0.08, 14, 48),
-      new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.85 })
-    );
-    starkGroup.add(starkCore);
-    const starkCenter = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.32, 0),
-      new THREE.MeshBasicMaterial({ color: 0xe0f2fe, wireframe: true })
-    );
-    starkGroup.add(starkCenter);
-    const starkRings: THREE.Mesh[] = [];
-    for (let k = 0; k < 4; k++) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.95 + k * 0.36, 0.014, 6, 48),
-        new THREE.MeshBasicMaterial({
-          color: k % 2 === 0 ? 0x38bdf8 : 0x7dd3fc,
-          wireframe: k === 2,
-          transparent: true,
-          opacity: 0.65,
-        })
-      );
-      starkGroup.add(ring);
-      starkRings.push(ring);
-    }
+    // Entity Group I: Iron Man Mark-85 Armor & Jarvis Holographic HUD
+    const starkScene = createIronManScene(scene, deviceProfile.textureSize);
+    const starkGroup = starkScene.group;
 
-    // Entity Group J: Wakanda Vibranium Sand Hologram
-    const vibraniumGroup = new THREE.Group();
-    scene.add(vibraniumGroup);
-    const vibGeo = new THREE.PlaneGeometry(16, 12, 42, 32);
-    const vibMat = new THREE.PointsMaterial({
-      color: 0xc084fc,
-      size: 0.085,
-      transparent: true,
-      opacity: 0.78,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const vibPoints = new THREE.Points(vibGeo, vibMat);
-    vibraniumGroup.add(vibPoints);
+    // Entity Group J: Wakanda Vibranium Sand & Responsive Black Panther Shadow
+    const wakandaScene = createWakandaPantherScene(scene, deviceProfile.textureSize);
+    const vibraniumGroup = wakandaScene.group;
 
-    // Entity Group K: Spider-Man 3D Tensile Web Matrix & Pendulum
-    const spiderGroup = new THREE.Group();
-    scene.add(spiderGroup);
-    const webRings: THREE.Line[] = [];
-    const webSpokes = 12;
-    for (let r = 1; r <= 5; r++) {
-      const rad = r * 0.42;
-      const pts: THREE.Vector3[] = [];
-      for (let s = 0; s <= webSpokes; s++) {
-        const a = (s / webSpokes) * Math.PI * 2;
-        pts.push(new THREE.Vector3(Math.cos(a) * rad, Math.sin(a) * rad, 0));
-      }
-      const wLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({
-          color: r % 2 === 0 ? 0xef4444 : 0xe2e8f0,
-          transparent: true,
-          opacity: 0.65,
-        })
-      );
-      spiderGroup.add(wLine);
-      webRings.push(wLine);
-    }
-    for (let s = 0; s < webSpokes; s++) {
-      const a = (s / webSpokes) * Math.PI * 2;
-      const spoke = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(Math.cos(a) * 2.25, Math.sin(a) * 2.25, -0.5),
-        ]),
-        new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.5 })
-      );
-      spiderGroup.add(spoke);
-    }
-    const spiderSwingPivot = new THREE.Group();
-    spiderSwingPivot.position.set(0, 1.9, 0.3);
-    const swingThread = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1.9, 0)]),
-      new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85 })
-    );
-    const spiderNode = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.2, 0),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.5 })
-    );
-    spiderNode.position.set(0, -1.9, 0);
-    spiderSwingPivot.add(swingThread, spiderNode);
-    spiderGroup.add(spiderSwingPivot);
+    // Entity Group K: Sony / Insomniac-Style Spider-Man Web-Swinging Silhouette
+    const spiderScene = createSpiderManScene(scene, deviceProfile.textureSize);
+    const spiderGroup = spiderScene.group;
 
     // Entity Group L: Thor Wakanda Bifrost Entry, Stormbreaker & Volumetric Golden Lightning (Iron Man Contrast)
     const thorGroup = new THREE.Group();
@@ -1111,63 +1088,9 @@ export function CinemaStage({
       ironCyanArcRing.add(repulsorNode);
     }
 
-    // Entity Group M: Lord Vishnu Cosmic Sudarshan Chakra (Ramayana Epic Aesthetic)
-    const vishnuGroup = new THREE.Group();
-    scene.add(vishnuGroup);
-    const vishnuBlueCore = new THREE.Mesh(
-      new THREE.SphereGeometry(0.44, 24, 24),
-      new THREE.MeshStandardMaterial({
-        color: 0x1d4ed8,
-        emissive: 0x2563eb,
-        emissiveIntensity: 0.65,
-        metalness: 0.45,
-        roughness: 0.25,
-      })
-    );
-    vishnuGroup.add(vishnuBlueCore);
-    const chakraHub = new THREE.Group();
-    const chakraGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.72,
-      metalness: 0.85,
-      roughness: 0.2,
-    });
-    const chakraRim = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.045, 12, 64), chakraGoldMat);
-    chakraHub.add(chakraRim);
-    // 16 serrated Sudarshan rays
-    const rayGeo = new THREE.ConeGeometry(0.08, 0.42, 4);
-    for (let r = 0; r < 16; r++) {
-      const ang = (r / 16) * Math.PI * 2;
-      const ray = new THREE.Mesh(rayGeo, chakraGoldMat);
-      ray.position.set(Math.cos(ang) * 1.62, Math.sin(ang) * 1.62, 0);
-      ray.rotation.z = ang - Math.PI / 2;
-      chakraHub.add(ray);
-    }
-    vishnuGroup.add(chakraHub);
-    // 12-petal glowing celestial lotus ring
-    const lotusHub = new THREE.Group();
-    const petalGeo = new THREE.ConeGeometry(0.14, 0.48, 5);
-    const lotusMat = new THREE.MeshStandardMaterial({
-      color: 0xfde68a,
-      emissive: 0xfbbf24,
-      emissiveIntensity: 0.45,
-      transparent: true,
-      opacity: 0.85,
-    });
-    for (let l = 0; l < 12; l++) {
-      const ang = (l / 12) * Math.PI * 2;
-      const petal = new THREE.Mesh(petalGeo, lotusMat);
-      petal.position.set(Math.cos(ang) * 0.88, Math.sin(ang) * 0.88, 0);
-      petal.rotation.z = ang - Math.PI / 2;
-      lotusHub.add(petal);
-    }
-    vishnuGroup.add(lotusHub);
-    const cosmicHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(2.15, 0.014, 8, 64),
-      new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.55 })
-    );
-    vishnuGroup.add(cosmicHalo);
+    // Entity Group M: Colossal Lord Vishnu Space Entity & Detailed Sudarshan Chakra (Ramayana Epic Aesthetic)
+    const vishnuScene = createVishnuCosmicScene(scene, deviceProfile.textureSize);
+    const vishnuGroup = vishnuScene.group;
 
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const handlePointerMove = (e: PointerEvent) => {
@@ -1195,6 +1118,11 @@ export function CinemaStage({
     let animId = 0;
     let isPaused = document.hidden;
     let lastColorSignature = '';
+    let lastQualityMode = configRef.current.qualityMode || 'auto';
+    let activeProfile = deviceProfile;
+    let effectiveParticles = configRef.current.particleCount;
+    let prevProgress = 0;
+    let scrollVelSmooth = 0;
 
     const handleVisibility = () => {
       isPaused = document.hidden;
@@ -1213,8 +1141,24 @@ export function CinemaStage({
       const elapsed = clock.elapsedTime;
       const cfg = configRef.current;
 
-      // Sync theme colors, FOV, fog & particle count dynamically when Admin Studio edits config
-      const sig = `${cfg.keyLightColor}|${cfg.rimLightColor}|${cfg.particleColorA}|${cfg.particleColorB}|${cfg.particleCount}|${cfg.fogDensity}|${cfg.cameraFov}|${cfg.backgroundHex}`;
+      // Live device-adaptive quality scaling (Auto FPS controller or manual override)
+      const requestedQuality = cfg.qualityMode || 'auto';
+      if (requestedQuality !== lastQualityMode) {
+        lastQualityMode = requestedQuality;
+        activeProfile = detectDeviceProfile(requestedQuality, renderer.getContext());
+        adaptiveFps.updateProfile(activeProfile);
+        renderer.setPixelRatio(adaptiveFps.currentDpr);
+        lastColorSignature = '';
+      } else {
+        const sample = adaptiveFps.sample(performance.now());
+        if (sample.changed) {
+          renderer.setPixelRatio(sample.dpr);
+          lastColorSignature = '';
+        }
+      }
+
+      // Sync theme colors, FOV, fog & adaptive particle budget dynamically
+      const sig = `${cfg.keyLightColor}|${cfg.rimLightColor}|${cfg.particleColorA}|${cfg.particleColorB}|${cfg.particleCount}|${cfg.fogDensity}|${cfg.cameraFov}|${cfg.backgroundHex}|${adaptiveFps.detailScale.toFixed(1)}`;
       if (sig !== lastColorSignature) {
         lastColorSignature = sig;
         fog.color.set(cfg.backgroundHex);
@@ -1227,9 +1171,9 @@ export function CinemaStage({
         coneMat.color.set(cfg.keyLightColor);
         rimLight.color.set(cfg.rimLightColor);
         beaconMat.color.set(cfg.keyLightColor);
-        const effectiveParticles = isMobileViewport
-          ? Math.min(260, cfg.particleCount)
-          : Math.max(50, Math.min(maxParticles, cfg.particleCount));
+
+        const deviceCap = Math.floor(cfg.particleCount * activeProfile.particleFactor * adaptiveFps.detailScale);
+        effectiveParticles = Math.max(80, Math.min(maxParticles, deviceCap));
         pGeo.setDrawRange(0, effectiveParticles);
 
         const cA = new THREE.Color(cfg.particleColorA);
@@ -1242,10 +1186,14 @@ export function CinemaStage({
         colAttr.needsUpdate = true;
       }
 
-      mouse.x = lerp(mouse.x, mouse.targetX, 0.06);
-      mouse.y = lerp(mouse.y, mouse.targetY, 0.06);
+      mouse.x = lerp(mouse.x, mouse.targetX, 0.085);
+      mouse.y = lerp(mouse.y, mouse.targetY, 0.085);
 
       const p = override2DRef.current ? 0.0 : clamp01(scrollProgressRef.current);
+      const rawScrollVel = Math.abs(p - prevProgress) / Math.max(dt, 0.008);
+      prevProgress = p;
+      scrollVelSmooth = lerp(scrollVelSmooth, Math.min(rawScrollVel, 1.5), 0.16);
+
       const morph3D = smoothstep(0.03, 0.22, p);
       const runwayFade = smoothstep(0.14, 0.26, p) * (1 - smoothstep(0.45, 0.58, p));
       const framesFade = smoothstep(0.44, 0.56, p) * (1 - smoothstep(0.78, 0.9, p));
@@ -1263,28 +1211,29 @@ export function CinemaStage({
       beamGroup.position.z = camera.position.z - 10.5;
       coneMat.opacity = lerp(0.02, 0.045, morph3D);
 
-      // Particle Physics (Winter Arc snowfall vs Storm vs Ambient Drift)
-      const isWinter = cfg.preset === 'winter-arc' || cfg.entityMode === 'winter-squadron';
-      const isStorm = cfg.preset === 'monsoon-storm';
-      if (isWinter || isStorm) {
-        const posAttr = pGeo.attributes.position as THREE.BufferAttribute;
-        const fallSpeed = isStorm ? 8.5 * cfg.flightSpeed : 1.75 * cfg.flightSpeed;
-        const windDrift = isStorm ? 1.8 : 0.45;
-        for (let i = 0; i < cfg.particleCount; i++) {
-          let x = posAttr.getX(i) + Math.sin(elapsed * 0.9 + pSeeds[i] * 8) * dt * windDrift;
-          let y = posAttr.getY(i) - dt * fallSpeed * (0.6 + pSeeds[i] * 0.8);
-          if (y < -10) y = 10;
-          if (x > 17) x = -17;
-          if (x < -17) x = 17;
-          posAttr.setXY(i, x, y);
-        }
-        posAttr.needsUpdate = true;
-        pMat.size = isWinter ? 0.095 : 0.07;
-      } else {
-        particles.rotation.y = elapsed * 0.015 * cfg.flightSpeed + mouse.x * 0.05;
-        particles.rotation.x = mouse.y * 0.03;
-        pMat.size = 0.065;
-      }
+      // Ambient stars / space dust field
+      particles.rotation.y = elapsed * 0.018 * cfg.flightSpeed + mouse.x * 0.08;
+      particles.rotation.x = mouse.y * 0.04;
+      pMat.size = isMobileViewport ? 0.09 : 0.1;
+
+      // Additive Seasonal Weather Overlay (Winter Snow / Monsoon Rain / Embers / Stardust / Aurora Veil)
+      const resolvedOverlay =
+        cfg.seasonalOverlay && cfg.seasonalOverlay !== 'none'
+          ? cfg.seasonalOverlay
+          : cfg.preset === 'winter-arc' || cfg.entityMode === 'winter-squadron'
+            ? 'winter-snow'
+            : cfg.preset === 'monsoon-storm'
+              ? 'monsoon-rain'
+              : 'none';
+      seasonalOverlaySystem.update({
+        overlay: resolvedOverlay,
+        elapsed,
+        dt,
+        speed: cfg.flightSpeed,
+        cameraZ: camera.position.z,
+        detailScale: activeProfile.particleFactor * adaptiveFps.detailScale,
+        isMobile: isMobileViewport,
+      });
 
       (gridHelper.material as THREE.Material).opacity = runwayFade * 0.4;
       beaconMat.opacity = runwayFade * 0.8;
@@ -1380,56 +1329,48 @@ export function CinemaStage({
       }
 
       if (showStark) {
-        starkGroup.scale.setScalar(lerp(0.48, 1.12, morph3D));
-        starkGroup.position.lerpVectors(
+        starkScene.update({
+          elapsed,
+          dt,
+          morph3D,
+          speed: cfg.flightSpeed,
+          mouse,
+          scrollVel: scrollVelSmooth,
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.45, camera.position.z - 8.0),
-          morph3D
-        );
-        starkCenter.rotation.y = elapsed * 1.2 * cfg.flightSpeed;
-        starkCenter.rotation.x = elapsed * 0.8 * cfg.flightSpeed;
-        starkCore.rotation.z = -elapsed * 0.5 * cfg.flightSpeed;
-        starkRings.forEach((ring, k) => {
-          ring.position.z = lerp(0, (k - 1.5) * 0.55, morph3D);
-          ring.rotation.x = lerp(0, Math.sin(elapsed * 0.65 + k) * 0.42 + mouse.y * 0.25, morph3D);
-          ring.rotation.y = lerp(0, Math.cos(elapsed * 0.55 + k) * 0.42 + mouse.x * 0.25, morph3D);
-          ring.rotation.z = elapsed * (k % 2 === 0 ? 0.7 : -0.9) * cfg.flightSpeed;
+          cameraZ: camera.position.z,
+          detailScale: adaptiveFps.detailScale,
+          isMobile: isMobileViewport,
         });
       }
 
       if (showVibranium) {
-        vibraniumGroup.scale.setScalar(lerp(0.24, 1.05, morph3D));
-        vibraniumGroup.position.lerpVectors(
+        wakandaScene.update({
+          elapsed,
+          dt,
+          morph3D,
+          speed: cfg.flightSpeed,
+          mouse,
+          scrollVel: scrollVelSmooth,
           figWorldCenter,
-          new THREE.Vector3(0, -1.6, camera.position.z - 9.5),
-          morph3D
-        );
-        vibraniumGroup.rotation.x = lerp(0, -Math.PI / 2.6, morph3D);
-        const vAttr = vibGeo.attributes.position as THREE.BufferAttribute;
-        for (let i = 0; i < vAttr.count; i++) {
-          const x = vAttr.getX(i);
-          const y = vAttr.getY(i);
-          const dist = Math.hypot(x - mouse.x * 4, y + mouse.y * 3);
-          const pulse = Math.sin(dist * 1.2 - elapsed * 3.2 * cfg.flightSpeed) * 0.65 + Math.cos(x * 0.5 + elapsed) * 0.35;
-          vAttr.setZ(i, pulse * lerp(0.03, 1.0, morph3D));
-        }
-        vAttr.needsUpdate = true;
+          cameraZ: camera.position.z,
+          detailScale: adaptiveFps.detailScale,
+          isMobile: isMobileViewport,
+        });
       }
 
       if (showSpider) {
-        spiderGroup.scale.setScalar(lerp(0.5, 1.15, morph3D));
-        spiderGroup.position.lerpVectors(
+        spiderScene.update({
+          elapsed,
+          dt,
+          morph3D,
+          speed: cfg.flightSpeed,
+          mouse,
+          scrollVel: scrollVelSmooth,
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.4, camera.position.z - 8.2),
-          morph3D
-        );
-        spiderGroup.rotation.y = lerp(0, mouse.x * 0.28, morph3D);
-        spiderGroup.rotation.x = lerp(0, -mouse.y * 0.18, morph3D);
-        webRings.forEach((ring, idx) => {
-          ring.position.z = lerp(0, -idx * 0.32 * Math.sin(elapsed * 0.8 + idx), morph3D);
+          cameraZ: camera.position.z,
+          detailScale: adaptiveFps.detailScale,
+          isMobile: isMobileViewport,
         });
-        spiderSwingPivot.rotation.z = Math.sin(elapsed * 1.6 * cfg.flightSpeed) * 0.48 * morph3D;
-        spiderNode.rotation.y = elapsed * 2.0;
       }
 
       if (showThor) {
@@ -1600,34 +1541,32 @@ export function CinemaStage({
       }
 
       if (showVishnu) {
-        vishnuGroup.scale.setScalar(lerp(0.46, 1.15, morph3D));
-        vishnuGroup.position.lerpVectors(
+        vishnuScene.update({
+          elapsed,
+          dt,
+          morph3D,
+          speed: cfg.flightSpeed,
+          mouse,
+          scrollVel: scrollVelSmooth,
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.4, camera.position.z - 8.2),
-          morph3D
-        );
-        vishnuGroup.rotation.y = lerp(0, mouse.x * 0.25, morph3D);
-        vishnuGroup.rotation.x = lerp(0, -mouse.y * 0.2, morph3D);
-        chakraHub.rotation.z = elapsed * 1.45 * cfg.flightSpeed;
-        chakraHub.position.z = lerp(0, 0.25, morph3D);
-        lotusHub.rotation.z = -elapsed * 0.65 * cfg.flightSpeed;
-        lotusHub.position.z = lerp(0, -0.2, morph3D);
-        cosmicHalo.rotation.x = lerp(0, Math.sin(elapsed * 0.5) * 0.55, morph3D);
-        cosmicHalo.rotation.y = elapsed * 0.7 * cfg.flightSpeed;
+          cameraZ: camera.position.z,
+          detailScale: adaptiveFps.detailScale,
+          isMobile: isMobileViewport,
+        });
       }
 
       if (showOrrery) {
-        orreryGroup.scale.setScalar(lerp(0.48, 1.05, morph3D));
-        orreryGroup.position.lerpVectors(
+        orreryScene.update({
+          elapsed,
+          dt,
+          morph3D,
+          speed: cfg.flightSpeed,
+          mouse,
+          scrollVel: scrollVelSmooth,
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 1.0, -mouse.y * 0.5, camera.position.z - 8.6),
-          morph3D
-        );
-        orreryGroup.rotation.x = lerp(Math.PI / 2, 0.35 + mouse.y * 0.15, morph3D);
-        orreryGroup.rotation.z = lerp(0, 0.18 + mouse.x * 0.15, morph3D);
-        planetPivots.forEach((pl) => {
-          pl.pivot.rotation.y = elapsed * pl.speed * cfg.flightSpeed;
-          pl.mesh.rotation.y = elapsed * 0.8;
+          cameraZ: camera.position.z,
+          detailScale: adaptiveFps.detailScale,
+          isMobile: isMobileViewport,
         });
       }
 
@@ -1643,11 +1582,14 @@ export function CinemaStage({
         for (let i = 0; i < wAttr.count; i++) {
           const x = wAttr.getX(i);
           const y = wAttr.getY(i);
-          const zAmp = lerp(0.02, 0.85, morph3D);
+          const zAmp = lerp(0.02, 0.88 + Math.min(0.45, scrollVelSmooth * 0.9), morph3D);
+          const distCursor = Math.hypot(x - mouse.x * 5, y + mouse.y * 4);
+          const ripple = Math.sin(distCursor * 0.85 - elapsed * 2.6 * cfg.flightSpeed) * 0.35;
           const z =
             (Math.sin(x * 0.65 + elapsed * 1.6 * cfg.flightSpeed) +
-              Math.cos(y * 0.75 + elapsed * 1.2 * cfg.flightSpeed)) *
-            0.5 *
+              Math.cos(y * 0.75 + elapsed * 1.2 * cfg.flightSpeed) +
+              ripple) *
+            0.42 *
             zAmp;
           wAttr.setZ(i, z);
         }
@@ -1663,7 +1605,7 @@ export function CinemaStage({
           morph3D
         );
         helixGroup.rotation.z = lerp(0.25, -0.3 + mouse.x * 0.2, morph3D);
-        const twist = elapsed * 1.4 * cfg.flightSpeed;
+        const twist = elapsed * (1.4 * cfg.flightSpeed + Math.min(1.6, scrollVelSmooth * 4));
         helixNodes.forEach((n) => {
           const depthScale = lerp(0.05, 0.68, morph3D);
           const angle = n.phase + twist * morph3D;
@@ -1679,12 +1621,13 @@ export function CinemaStage({
       if (showAurora) {
         auroraGroup.position.z = camera.position.z - 1.5;
         auroraRibbons.forEach((rib) => {
+          rib.mat.uniforms.uTime.value = elapsed * cfg.flightSpeed;
           const posAttr = rib.geo.attributes.position as THREE.BufferAttribute;
           for (let i = 0; i < posAttr.count; i++) {
             const x = posAttr.getX(i);
             const yBase = posAttr.getY(i);
             const zWave =
-              Math.sin(x * 0.35 + elapsed * 0.85 * cfg.flightSpeed + rib.offset) * 1.4 +
+              Math.sin(x * 0.35 + elapsed * 0.85 * cfg.flightSpeed + rib.offset + mouse.x * 0.6) * 1.45 +
               Math.cos(yBase * 0.8 + elapsed * 0.5) * 0.35;
             posAttr.setZ(i, zWave);
           }
@@ -1702,11 +1645,13 @@ export function CinemaStage({
         );
         coreWire.rotation.y = elapsed * 0.4 * cfg.flightSpeed;
         coreWire.rotation.x = elapsed * 0.25 * cfg.flightSpeed;
+        coreGlass.rotation.y = -elapsed * 0.55 * cfg.flightSpeed;
         orbitRingA.rotation.z = elapsed * 0.5 * cfg.flightSpeed;
         orbitRingB.rotation.z = -elapsed * 0.35 * cfg.flightSpeed;
         satNodes.forEach((n, idx) => {
           const a = elapsed * (0.6 + idx * 0.1) * cfg.flightSpeed + idx * ((Math.PI * 2) / 6);
-          n.position.set(Math.cos(a) * 2.1, Math.sin(a * 1.3) * 0.85, Math.sin(a) * 2.1);
+          n.position.set(Math.cos(a) * 2.15, Math.sin(a * 1.3) * 0.85, Math.sin(a) * 2.15);
+          n.lookAt(0, 0, 0);
         });
       }
 
@@ -1781,7 +1726,12 @@ export function CinemaStage({
           plane.wingtipLeftAnchor.getWorldPosition(worldTipL);
           plane.wingtipRightAnchor.getWorldPosition(worldTipR);
 
-          const trailColor = isWinter ? 0xbae6fd : 0xdbe7f5;
+          const trailColor =
+            cfg.preset === 'winter-arc' ||
+            cfg.entityMode === 'winter-squadron' ||
+            resolvedOverlay === 'winter-snow'
+              ? 0xbae6fd
+              : 0xdbe7f5;
           (plane.trailLeft.material as THREE.LineBasicMaterial).color.setHex(trailColor);
           (plane.trailRight.material as THREE.LineBasicMaterial).color.setHex(trailColor);
 
