@@ -42,8 +42,11 @@ const OAUTH_STATE_KEY = 'rawh00l_oauth_state';
 const OAUTH_CLIENT_ID_KEY = 'rawh00l_oauth_client_id';
 const OAUTH_BROKER_URL_KEY = 'rawh00l_oauth_broker_url';
 
-const ENV_CLIENT_ID = (import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined) || '';
-const ENV_BROKER_URL = (import.meta.env.VITE_OAUTH_WORKER_URL as string | undefined) || '';
+const ENV_CLIENT_ID =
+  (import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined) || 'Ov23li3lH7zsSUZR8oIE';
+const ENV_BROKER_URL =
+  (import.meta.env.VITE_OAUTH_WORKER_URL as string | undefined) ||
+  'https://rawh00l-portfolio-oauth.pr918120.workers.dev';
 
 async function verifyGitHubAccessToken(candidate: string): Promise<{ token: string; login: string }> {
   const headers = {
