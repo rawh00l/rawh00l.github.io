@@ -15,7 +15,9 @@ import {
   Lock,
   ShieldCheck,
   LogOut,
+  ChevronDown,
 } from 'lucide-react';
+import { GitHubIcon } from './BrandIcons';
 import {
   SCENE_PRESETS,
   type EntityMode,
@@ -35,6 +37,38 @@ interface AdminSceneStudioProps {
 
 const SESSION_TOKEN_KEY = 'rawh00l_admin_session_token';
 const SESSION_USER_KEY = 'rawh00l_admin_session_user';
+const OAUTH_STATE_KEY = 'rawh00l_oauth_state';
+const OAUTH_CLIENT_ID_KEY = 'rawh00l_oauth_client_id';
+const OAUTH_BROKER_URL_KEY = 'rawh00l_oauth_broker_url';
+
+const ENV_CLIENT_ID = (import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined) || '';
+const ENV_BROKER_URL = (import.meta.env.VITE_OAUTH_WORKER_URL as string | undefined) || '';
+
+async function verifyGitHubAccessToken(candidate: string): Promise<{ token: string; login: string }> {
+  const headers = {
+    Authorization: `Bearer ${candidate}`,
+    Accept: 'application/vnd.github+json',
+  };
+  const userRes = await fetch('https://api.github.com/user', { headers });
+  if (!userRes.ok) {
+    throw new Error(`GitHub rejected authentication (HTTP ${userRes.status}).`);
+  }
+  const user = (await userRes.json()) as { login?: string };
+  if ((user.login || '').toLowerCase() !== 'rawh00l') {
+    throw new Error(`Unauthorized GitHub account (@${user.login || 'unknown'}). Only @rawh00l is admin.`);
+  }
+
+  const repoRes = await fetch('https://api.github.com/repos/rawh00l/rawh00l.github.io', { headers });
+  if (!repoRes.ok) {
+    throw new Error('Could not verify repository permissions on rawh00l/rawh00l.github.io.');
+  }
+  const repo = (await repoRes.json()) as { permissions?: { push?: boolean } };
+  if (!repo.permissions?.push) {
+    throw new Error('GitHub session lacks write/push permission on rawh00l.github.io.');
+  }
+
+  return { token: candidate, login: user.login || 'rawh00l' };
+}
 
 export function AdminSceneStudio({
   open,
@@ -53,12 +87,71 @@ export function AdminSceneStudio({
   );
   const [verifying, setVerifying] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [showTokenFallback, setShowTokenFallback] = useState(false);
+  const [showOAuthSetup, setShowOAuthSetup] = useState(false);
+  const [oauthClientId, setOauthClientId] = useState(
+    () => ENV_CLIENT_ID || localStorage.getItem(OAUTH_CLIENT_ID_KEY) || ''
+  );
+  const [oauthBrokerUrl, setOauthBrokerUrl] = useState(
+    () => ENV_BROKER_URL || localStorage.getItem(OAUTH_BROKER_URL_KEY) || ''
+  );
 
   const [copied, setCopied] = useState(false);
   const [publishStatus, setPublishStatus] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [editingProjIdx, setEditingProjIdx] = useState(0);
   const [editingSceneIdx, setEditingSceneIdx] = useState(0);
+
+  // Handle GitHub OAuth redirect callback (?code=...&state=...) automatically
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const state = params.get('state');
+    const expectedState = sessionStorage.getItem(OAUTH_STATE_KEY);
+    if (!code) return;
+
+    const broker = (ENV_BROKER_URL || localStorage.getItem(OAUTH_BROKER_URL_KEY) || '').replace(/\/+$/, '');
+    if (!broker) return;
+    if (expectedState && state !== expectedState) {
+      setAuthError('OAuth state mismatch. Please try Sign in with GitHub again.');
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      setVerifying(true);
+      setAuthError('');
+      try {
+        const redirectUri = `${window.location.origin}${window.location.pathname}`;
+        const res = await fetch(broker, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, redirect_uri: redirectUri }),
+        });
+        const data = (await res.json()) as { access_token?: string; error?: string };
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error || 'OAuth token exchange failed.');
+        }
+        const verified = await verifyGitHubAccessToken(data.access_token);
+        if (cancelled) return;
+        sessionStorage.setItem(SESSION_TOKEN_KEY, verified.token);
+        sessionStorage.setItem(SESSION_USER_KEY, verified.login);
+        sessionStorage.removeItem(OAUTH_STATE_KEY);
+        setVerifiedToken(verified.token);
+        setVerifiedLogin(verified.login);
+        window.history.replaceState({}, '', `${window.location.pathname}#admin`);
+      } catch (err) {
+        if (!cancelled) {
+          setAuthError(err instanceof Error ? err.message : 'GitHub OAuth login failed.');
+        }
+      } finally {
+        if (!cancelled) setVerifying(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Re-check stored session token on mount if present
   useEffect(() => {
@@ -68,6 +161,31 @@ export function AdminSceneStudio({
   }, [verifiedLogin]);
 
   if (!open) return null;
+
+  const startGitHubOAuth = () => {
+    const cid = oauthClientId.trim();
+    const broker = oauthBrokerUrl.trim();
+    if (!cid || !broker) {
+      setShowOAuthSetup(true);
+      setAuthError('Link your GitHub OAuth Client ID & Worker URL once below to enable 1-click Login with GitHub.');
+      return;
+    }
+    try {
+      localStorage.setItem(OAUTH_CLIENT_ID_KEY, cid);
+      localStorage.setItem(OAUTH_BROKER_URL_KEY, broker);
+    } catch {
+      // ignore
+    }
+    const state = crypto.randomUUID();
+    sessionStorage.setItem(OAUTH_STATE_KEY, state);
+    const redirectUri = `${window.location.origin}${window.location.pathname}`;
+    const authUrl = new URL('https://github.com/login/oauth/authorize');
+    authUrl.searchParams.set('client_id', cid);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('scope', 'public_repo');
+    authUrl.searchParams.set('state', state);
+    window.location.assign(authUrl.toString());
+  };
 
   const verifyAdminIdentity = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,32 +197,11 @@ export function AdminSceneStudio({
     setVerifying(true);
     setAuthError('');
     try {
-      const headers = {
-        Authorization: `Bearer ${candidate}`,
-        Accept: 'application/vnd.github+json',
-      };
-      const userRes = await fetch('https://api.github.com/user', { headers });
-      if (!userRes.ok) {
-        throw new Error(`GitHub rejected token (HTTP ${userRes.status}).`);
-      }
-      const user = (await userRes.json()) as { login?: string };
-      if ((user.login || '').toLowerCase() !== 'rawh00l') {
-        throw new Error(`Unauthorized GitHub account (@${user.login || 'unknown'}). Only @rawh00l is admin.`);
-      }
-
-      const repoRes = await fetch('https://api.github.com/repos/rawh00l/rawh00l.github.io', { headers });
-      if (!repoRes.ok) {
-        throw new Error('Could not verify repository permissions on rawh00l/rawh00l.github.io.');
-      }
-      const repo = (await repoRes.json()) as { permissions?: { push?: boolean } };
-      if (!repo.permissions?.push) {
-        throw new Error('Token lacks write/push permission on rawh00l.github.io.');
-      }
-
-      sessionStorage.setItem(SESSION_TOKEN_KEY, candidate);
-      sessionStorage.setItem(SESSION_USER_KEY, user.login || 'rawh00l');
-      setVerifiedToken(candidate);
-      setVerifiedLogin(user.login || 'rawh00l');
+      const verified = await verifyGitHubAccessToken(candidate);
+      sessionStorage.setItem(SESSION_TOKEN_KEY, verified.token);
+      sessionStorage.setItem(SESSION_USER_KEY, verified.login);
+      setVerifiedToken(verified.token);
+      setVerifiedLogin(verified.login);
       setTokenInput('');
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Verification failed.');
@@ -348,44 +445,16 @@ export function AdminSceneStudio({
           </div>
         </div>
 
-        {/* LOCKED STATE: STRICT GITHUB VERIFICATION GATE */}
+        {/* LOCKED STATE: LOGIN WITH GITHUB OAUTH + TOKEN FALLBACK */}
         {!verifiedLogin ? (
-          <form onSubmit={verifyAdminIdentity} className="space-y-4 py-2">
+          <div className="space-y-4 py-2">
             <div className="rounded-xl border border-white/12 bg-white/[0.03] p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#f5f5f7]">
                 <Lock className="h-4 w-4 text-[#d4b475]" />
-                <span>GitHub Verification Required</span>
+                <span>GitHub Authentication Required</span>
               </div>
               <p className="text-xs text-[#a1a1a6] leading-relaxed">
-                To prevent unauthorized edits on your public site, the CMS unlocks only after verifying your GitHub account (<code className="text-[#f5f5f7]">@rawh00l</code>) and write permission on <code className="text-[#f5f5f7]">rawh00l/rawh00l.github.io</code>.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-[#d1d1d6]">
-                  GitHub Fine-Grained Token
-                </label>
-                <a
-                  href="https://github.com/settings/personal-access-tokens/new"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[#a1a1a6] hover:text-white"
-                >
-                  <span>Create Token</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-              <input
-                type="password"
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-                placeholder="github_pat_..."
-                autoFocus
-                className="w-full rounded-xl border border-white/18 bg-[#181920] px-3.5 py-2.5 text-xs text-[#f5f5f7] placeholder:text-[#6e6e73]"
-              />
-              <p className="text-[11px] text-[#8e8e93]">
-                Token lives only in this browser tab&apos;s <code className="text-[#d1d1d6]">sessionStorage</code> and clears automatically when you close the tab or click Lock.
+                Sign in with your <code className="text-[#f5f5f7]">@rawh00l</code> GitHub account to verify admin identity and unlock full-site editing &amp; publishing.
               </p>
             </div>
 
@@ -395,15 +464,105 @@ export function AdminSceneStudio({
               </div>
             )}
 
+            {/* Primary 1-Click Login with GitHub */}
             <button
-              type="submit"
+              type="button"
+              onClick={startGitHubOAuth}
               disabled={verifying}
-              className="cursor-pointer w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#f5f5f7] px-4 py-2.5 text-xs font-semibold text-[#08080b] hover:bg-white disabled:opacity-50"
+              className="cursor-pointer w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-[#f5f5f7] px-5 py-3 text-xs sm:text-sm font-semibold text-[#08080b] hover:bg-white transition-all disabled:opacity-50"
             >
-              <Sliders className="h-4 w-4" />
-              <span>{verifying ? 'Verifying with GitHub API...' : 'Verify Admin Identity & Unlock CMS'}</span>
+              <GitHubIcon className="h-4 w-4" />
+              <span>{verifying ? 'Verifying GitHub Session...' : 'Login with GitHub'}</span>
             </button>
-          </form>
+
+            {/* Optional 1-Time OAuth App Linker */}
+            <div className="rounded-xl border border-white/10 bg-white/[0.02]">
+              <button
+                type="button"
+                onClick={() => setShowOAuthSetup((v) => !v)}
+                className="cursor-pointer w-full flex items-center justify-between px-3.5 py-2.5 text-[11px] font-mono-tech text-[#a1a1a6] hover:text-white"
+              >
+                <span>OAuth App Configuration ({oauthClientId && oauthBrokerUrl ? 'Ready' : 'Setup Needed'})</span>
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showOAuthSetup ? 'rotate-180' : ''}`} />
+              </button>
+              {showOAuthSetup && (
+                <div className="px-3.5 pb-3.5 space-y-2.5 border-t border-white/10 pt-3">
+                  <p className="text-[11px] text-[#8e8e93] leading-relaxed">
+                    GitHub Pages requires a GitHub OAuth App + the included Cloudflare Worker (<code className="text-[#d1d1d6]">oauth-worker/</code>) to exchange the OAuth code securely.
+                  </p>
+                  <div className="flex items-center justify-between text-[11px] font-mono-tech">
+                    <span className="text-[#a1a1a6]">Callback URL: <code className="text-[#f5f5f7]">https://rawh00l.github.io/</code></span>
+                    <a
+                      href="https://github.com/settings/applications/new"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#d4b475] hover:underline"
+                    >
+                      <span>New OAuth App</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                  <input
+                    type="text"
+                    value={oauthClientId}
+                    onChange={(e) => setOauthClientId(e.target.value)}
+                    placeholder="GitHub OAuth Client ID (e.g. Ov23li...)"
+                    className="w-full rounded-lg border border-white/15 bg-[#181920] px-3 py-2 text-xs text-[#f5f5f7] placeholder:text-[#6e6e73]"
+                  />
+                  <input
+                    type="url"
+                    value={oauthBrokerUrl}
+                    onChange={(e) => setOauthBrokerUrl(e.target.value)}
+                    placeholder="OAuth Worker URL (e.g. https://rawh00l-portfolio-oauth.<sub >.workers.dev)"
+                    className="w-full rounded-lg border border-white/15 bg-[#181920] px-3 py-2 text-xs text-[#f5f5f7] placeholder:text-[#6e6e73]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Collapsible Direct Token Verification Fallback */}
+            <div className="rounded-xl border border-white/10 bg-white/[0.02]">
+              <button
+                type="button"
+                onClick={() => setShowTokenFallback((v) => !v)}
+                className="cursor-pointer w-full flex items-center justify-between px-3.5 py-2.5 text-[11px] font-mono-tech text-[#a1a1a6] hover:text-white"
+              >
+                <span>Or verify with GitHub Fine-Grained Token</span>
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showTokenFallback ? 'rotate-180' : ''}`} />
+              </button>
+              {showTokenFallback && (
+                <form onSubmit={verifyAdminIdentity} className="px-3.5 pb-3.5 space-y-2.5 border-t border-white/10 pt-3">
+                  <div className="flex items-center justify-between text-[11px] font-mono-tech">
+                    <span className="text-[#8e8e93]">Fine-Grained PAT (Contents: Write)</span>
+                    <a
+                      href="https://github.com/settings/personal-access-tokens/new"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#d1d1d6] hover:text-white"
+                    >
+                      <span>Create Token</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                  <input
+                    type="password"
+                    value={tokenInput}
+                    onChange={(e) => setTokenInput(e.target.value)}
+                    placeholder="github_pat_..."
+                    className="w-full rounded-xl border border-white/18 bg-[#181920] px-3 py-2 text-xs text-[#f5f5f7] placeholder:text-[#6e6e73]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={verifying}
+                    className="cursor-pointer w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-4 py-2 text-xs font-semibold text-[#f5f5f7] hover:bg-white/15 disabled:opacity-50"
+                  >
+                    <Sliders className="h-3.5 w-3.5" />
+                    <span>{verifying ? 'Verifying...' : 'Verify Token & Unlock'}</span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
         ) : (
           /* UNLOCKED STATE: FULL 6-TAB CUSTOMIZATION CMS */
           <>

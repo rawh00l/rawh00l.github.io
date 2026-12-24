@@ -43,7 +43,7 @@ export function App() {
   );
   const [adminOpen, setAdminOpen] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('admin') === '1' || window.location.hash === '#admin';
+    return params.get('admin') === '1' || params.has('code') || window.location.hash === '#admin';
   });
 
   const cinemaScope = cinemaScopeOverride ?? siteConfig.scene.showLetterbox;
