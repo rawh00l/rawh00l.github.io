@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { GitHubIcon } from './BrandIcons';
 import {
+  PREBUILT_ENTITY_MODES,
   SCENE_PRESETS,
   type EntityMode,
   type SceneConfig,
@@ -620,18 +621,22 @@ export function AdminSceneStudio({
 
                 <div className="space-y-2">
                   <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#a1a1a6]">
-                    3D Background Entity Format
+                    Pre-Built 3D Animations ({PREBUILT_ENTITY_MODES.length} Modes)
                   </label>
                   <select
                     value={scene.entityMode}
                     onChange={(e) => updateScene('entityMode', e.target.value as EntityMode)}
                     className="w-full rounded-xl border border-white/15 bg-[#181920] px-3 py-2 text-xs text-[#f5f5f7]"
                   >
-                    <option value="squadron">WWII Squadron (2D to 3D)</option>
-                    <option value="winter-squadron">Winter Arc Squadron + Snowfall</option>
-                    <option value="orbital-nodes">Orbital AI / Data Nodes</option>
-                    <option value="minimal-particles">Minimal Ambient Particles</option>
+                    {PREBUILT_ENTITY_MODES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
                   </select>
+                  <p className="text-[11px] text-[#8e8e93]">
+                    {PREBUILT_ENTITY_MODES.find((m) => m.id === scene.entityMode)?.summary}
+                  </p>
                 </div>
 
                 <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5">

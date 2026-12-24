@@ -1,11 +1,37 @@
 export type ScenePresetId =
   | 'titanium-cinema'
   | 'winter-arc'
+  | 'vishnu-cosmic-chakra'
+  | 'thor-golden-lightning'
+  | 'spider-web-matrix'
+  | 'stark-arc-hud'
+  | 'doctor-strange-portal'
+  | 'quantum-realm-tunnel'
+  | 'vibranium-sand'
   | 'neural-orbit'
+  | 'solar-orrery'
+  | 'cyber-wave'
+  | 'dna-helix'
+  | 'aurora-winter'
   | 'monsoon-storm'
   | 'solar-eclipse';
 
-export type EntityMode = 'squadron' | 'winter-squadron' | 'orbital-nodes' | 'minimal-particles';
+export type EntityMode =
+  | 'squadron'
+  | 'winter-squadron'
+  | 'vishnu-cosmic-chakra'
+  | 'thor-golden-lightning'
+  | 'spider-web-matrix'
+  | 'stark-arc-hud'
+  | 'doctor-strange-portal'
+  | 'quantum-realm-tunnel'
+  | 'vibranium-sand'
+  | 'orbital-nodes'
+  | 'solar-orrery'
+  | 'cyber-grid-wave'
+  | 'dna-helix'
+  | 'aurora-ribbons'
+  | 'minimal-particles';
 
 export interface SceneConfig {
   preset: ScenePresetId;
@@ -49,6 +75,24 @@ export const DEFAULT_SCENE_CONFIG: SceneConfig = {
   customAnnouncement: '',
 };
 
+export const PREBUILT_ENTITY_MODES: Array<{ id: EntityMode; label: string; summary: string }> = [
+  { id: 'squadron', label: 'WWII Fighter Squadron (2D to 3D)', summary: 'Contoured aircraft lifting from 2D blueprint into 3D banked flight.' },
+  { id: 'winter-squadron', label: 'Winter Arc Squadron + Snowfall', summary: 'Arctic fighter formation with frost contrails and falling snow.' },
+  { id: 'vishnu-cosmic-chakra', label: 'Lord Vishnu Cosmic Sudarshan Chakra', summary: 'Ramayana epic aesthetic: 16-ray Sudarshan Chakra, celestial lotus & cosmic blue aura.' },
+  { id: 'thor-golden-lightning', label: 'Thor Golden Lightning Storm', summary: 'Jagged golden-yellow Zeus thunderbolts contrasting with crimson-cyan storm core.' },
+  { id: 'spider-web-matrix', label: 'Spider-Man 3D Web Matrix', summary: 'Tensile radial web lattice stretching into 3D depth with swinging web pendulum.' },
+  { id: 'stark-arc-hud', label: 'Iron Man Holographic Arc HUD', summary: '2D schematic separating into counter-rotating 3D cyan gyroscopes & core.' },
+  { id: 'doctor-strange-portal', label: 'Sling-Ring Mirror Portal', summary: '2D mystic mandala unfolding into spinning spark rings & Mirror Dimension shards.' },
+  { id: 'quantum-realm-tunnel', label: 'Quantum Hyperspace Tunnel', summary: 'Concentric 2D rings expanding into a rushing 3D time-tunnel vortex.' },
+  { id: 'vibranium-sand', label: 'Wakanda Vibranium Sand', summary: 'Shimmering violet particle sand pulsing into sculpted 3D kinetic waves.' },
+  { id: 'solar-orrery', label: 'Planetary Solar Orrery (2D to 3D)', summary: 'Flat orbital diagram tilting into a 3D ringed planet & orbiting moons.' },
+  { id: 'dna-helix', label: 'Data / Bio Double Helix (2D to 3D)', summary: '2D ladder morphing into a rotating 3D glowing double helix.' },
+  { id: 'cyber-grid-wave', label: 'Topographic Wave Terrain (2D to 3D)', summary: 'Flat grid extruding into a flowing 3D elevation landscape.' },
+  { id: 'aurora-ribbons', label: 'Aurora Borealis Ribbons', summary: 'Shimmering multi-wave northern lights curtains overhead.' },
+  { id: 'orbital-nodes', label: 'Orbital AI / Data Nodes', summary: 'Geodesic neural core with orbiting telemetry satellites.' },
+  { id: 'minimal-particles', label: 'Minimal Ambient Particles', summary: 'Low-GPU floating ambient field with clean background focus.' },
+];
+
 export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: string; config: SceneConfig }> = {
   'titanium-cinema': {
     label: 'Titanium Cinema (Default)',
@@ -73,6 +117,215 @@ export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: 
       particleColorB: '#93c5fd',
       fogDensity: 0.032,
       customAnnouncement: 'WINTER ARC • FOCUSED ON NIMCET & SYSTEMS',
+    },
+  },
+  'vishnu-cosmic-chakra': {
+    label: 'Lord Vishnu Cosmic Chakra (Ramayana Epic)',
+    description: 'Celestial Sudarshan Chakra, 12-petal lotus mandala & cosmic blue aura.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'vishnu-cosmic-chakra',
+      entityMode: 'vishnu-cosmic-chakra',
+      particleCount: 950,
+      flightSpeed: 0.9,
+      glassOpacity: 0.54,
+      accentHex: '#f5b942',
+      keyLightColor: '#fbbf24',
+      rimLightColor: '#38bdf8',
+      particleColorA: '#fde68a',
+      particleColorB: '#60a5fa',
+      fogDensity: 0.022,
+      customAnnouncement: '',
+    },
+  },
+  'thor-golden-lightning': {
+    label: 'Thor Golden Lightning vs Iron Man Contrast',
+    description: 'Zeus yellow-gold lightning arcs contrasted with crimson & cyan storm rings.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'thor-golden-lightning',
+      entityMode: 'thor-golden-lightning',
+      particleCount: 900,
+      flightSpeed: 1.35,
+      glassOpacity: 0.54,
+      accentHex: '#facc15',
+      keyLightColor: '#facc15',
+      rimLightColor: '#38bdf8',
+      particleColorA: '#fde047',
+      particleColorB: '#ef4444',
+      fogDensity: 0.025,
+      customAnnouncement: '',
+    },
+  },
+  'spider-web-matrix': {
+    label: 'Spider-Man 3D Web Matrix',
+    description: 'Tensile web strands stretching in 3D with crimson & electric-blue pulses.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'spider-web-matrix',
+      entityMode: 'spider-web-matrix',
+      particleCount: 700,
+      flightSpeed: 1.15,
+      glassOpacity: 0.54,
+      accentHex: '#ef4444',
+      keyLightColor: '#ef4444',
+      rimLightColor: '#3b82f6',
+      particleColorA: '#f87171',
+      particleColorB: '#60a5fa',
+      fogDensity: 0.024,
+      customAnnouncement: '',
+    },
+  },
+  'doctor-strange-portal': {
+    label: 'Sling-Ring Mirror Portal (MCU)',
+    description: 'Swirling amber spark portal rings & floating Mirror Dimension shards.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'doctor-strange-portal',
+      entityMode: 'doctor-strange-portal',
+      particleCount: 950,
+      flightSpeed: 1.15,
+      glassOpacity: 0.54,
+      accentHex: '#fb923c',
+      keyLightColor: '#ff7b1c',
+      rimLightColor: '#fde047',
+      particleColorA: '#ff8c24',
+      particleColorB: '#fef08a',
+      fogDensity: 0.026,
+      customAnnouncement: '',
+    },
+  },
+  'quantum-realm-tunnel': {
+    label: 'Quantum Hyperspace Tunnel (MCU)',
+    description: 'Time-heist quantum vortex rushing past in crimson, gold & cyan.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'quantum-realm-tunnel',
+      entityMode: 'quantum-realm-tunnel',
+      particleCount: 1100,
+      flightSpeed: 1.35,
+      glassOpacity: 0.52,
+      accentHex: '#38bdf8',
+      keyLightColor: '#f43f5e',
+      rimLightColor: '#22d3ee',
+      particleColorA: '#fb7185',
+      particleColorB: '#38bdf8',
+      fogDensity: 0.022,
+      customAnnouncement: '',
+    },
+  },
+  'stark-arc-hud': {
+    label: 'Stark Holographic Arc HUD (MCU)',
+    description: 'Counter-rotating cyan HUD gyroscopes separating in 3D space.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'stark-arc-hud',
+      entityMode: 'stark-arc-hud',
+      particleCount: 650,
+      flightSpeed: 1.0,
+      glassOpacity: 0.52,
+      accentHex: '#38bdf8',
+      keyLightColor: '#38bdf8',
+      rimLightColor: '#bae6fd',
+      particleColorA: '#38bdf8',
+      particleColorB: '#e0f2fe',
+      fogDensity: 0.022,
+      customAnnouncement: '',
+    },
+  },
+  'vibranium-sand': {
+    label: 'Wakanda Vibranium Sand (MCU)',
+    description: 'Kinetic violet-indigo magnetic particle field and energy crests.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'vibranium-sand',
+      entityMode: 'vibranium-sand',
+      particleCount: 1000,
+      flightSpeed: 1.05,
+      glassOpacity: 0.54,
+      accentHex: '#a855f7',
+      keyLightColor: '#a855f7',
+      rimLightColor: '#e879f9',
+      particleColorA: '#c084fc',
+      particleColorB: '#818cf8',
+      fogDensity: 0.026,
+      customAnnouncement: '',
+    },
+  },
+  'aurora-winter': {
+    label: 'Aurora Borealis Winter',
+    description: 'Flowing emerald-cyan aurora curtains with gentle winter snowfall.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'aurora-winter',
+      entityMode: 'aurora-ribbons',
+      particleCount: 800,
+      flightSpeed: 0.9,
+      glassOpacity: 0.50,
+      accentHex: '#5eead4',
+      keyLightColor: '#34d399',
+      rimLightColor: '#38bdf8',
+      particleColorA: '#a7f3d0',
+      particleColorB: '#7dd3fc',
+      fogDensity: 0.028,
+      customAnnouncement: '',
+    },
+  },
+  'solar-orrery': {
+    label: 'Cosmic Solar Orrery',
+    description: '2D astronomical diagram tilting into a 3D ringed planetary system.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'solar-orrery',
+      entityMode: 'solar-orrery',
+      particleCount: 850,
+      flightSpeed: 0.95,
+      glassOpacity: 0.54,
+      accentHex: '#fcd34d',
+      keyLightColor: '#fbbf24',
+      rimLightColor: '#60a5fa',
+      particleColorA: '#fef3c7',
+      particleColorB: '#93c5fd',
+      fogDensity: 0.02,
+      customAnnouncement: '',
+    },
+  },
+  'cyber-wave': {
+    label: 'Topographic Data Wave',
+    description: '2D CAD wireframe unfolding into an undulating 3D wave terrain.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'cyber-wave',
+      entityMode: 'cyber-grid-wave',
+      particleCount: 500,
+      flightSpeed: 1.05,
+      glassOpacity: 0.54,
+      accentHex: '#38bdf8',
+      keyLightColor: '#38bdf8',
+      rimLightColor: '#818cf8',
+      particleColorA: '#38bdf8',
+      particleColorB: '#a5b4fc',
+      fogDensity: 0.026,
+      customAnnouncement: '',
+    },
+  },
+  'dna-helix': {
+    label: 'Neural Double Helix',
+    description: 'Rotating 3D double-helix strand celebrating Data Science & AI.',
+    config: {
+      ...DEFAULT_SCENE_CONFIG,
+      preset: 'dna-helix',
+      entityMode: 'dna-helix',
+      particleCount: 600,
+      flightSpeed: 1.0,
+      glassOpacity: 0.54,
+      accentHex: '#c084fc',
+      keyLightColor: '#c084fc',
+      rimLightColor: '#22d3ee',
+      particleColorA: '#e9d5ff',
+      particleColorB: '#67e8f9',
+      fogDensity: 0.024,
+      customAnnouncement: '',
     },
   },
   'neural-orbit': {

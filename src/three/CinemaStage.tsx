@@ -518,7 +518,7 @@ export function CinemaStage({
       buildFighterPlane(0xff8c38, squadronGroup, new THREE.Vector3(2.3, -0.65, -1.8), 2.8),
     ];
 
-    // Entity Group B: Orbital Data Nodes (Modular alternative background!)
+    // Entity Group B: Orbital Data Nodes
     const orbitalGroup = new THREE.Group();
     scene.add(orbitalGroup);
     const coreGeo = new THREE.IcosahedronGeometry(1.15, 1);
@@ -546,6 +546,342 @@ export function CinemaStage({
       orbitalGroup.add(m);
       satNodes.push(m);
     }
+
+    // Entity Group C: Planetary Solar Orrery (2D Diagram -> 3D Tilted System)
+    const orreryGroup = new THREE.Group();
+    scene.add(orreryGroup);
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.75, roughness: 0.3 })
+    );
+    orreryGroup.add(sunMesh);
+    const planetPivots: { pivot: THREE.Group; radius: number; speed: number; mesh: THREE.Mesh }[] = [];
+    const planetSpecs = [
+      { r: 1.05, size: 0.13, color: 0x93c5fd, speed: 1.3, ringed: false },
+      { r: 1.65, size: 0.2, color: 0x60a5fa, speed: 0.82, ringed: true },
+      { r: 2.35, size: 0.16, color: 0xc084fc, speed: 0.54, ringed: false },
+    ];
+    for (const spec of planetSpecs) {
+      const track = new THREE.Mesh(
+        new THREE.TorusGeometry(spec.r, 0.008, 6, 64),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
+      );
+      track.rotation.x = Math.PI / 2;
+      orreryGroup.add(track);
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(spec.size, 18, 18),
+        new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.3, roughness: 0.4 })
+      );
+      mesh.position.x = spec.r;
+      if (spec.ringed) {
+        const satRing = new THREE.Mesh(
+          new THREE.RingGeometry(spec.size * 1.4, spec.size * 2.3, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        );
+        satRing.rotation.x = Math.PI / 2.6;
+        mesh.add(satRing);
+      }
+      pivot.add(mesh);
+      orreryGroup.add(pivot);
+      planetPivots.push({ pivot, radius: spec.r, speed: spec.speed, mesh });
+    }
+
+    // Entity Group D: Topographic Cyber Wave Terrain (2D CAD Plane -> 3D Undulating Mesh)
+    const waveGroup = new THREE.Group();
+    scene.add(waveGroup);
+    const waveGeo = new THREE.PlaneGeometry(18, 14, 34, 28);
+    const waveMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.38,
+    });
+    const waveMesh = new THREE.Mesh(waveGeo, waveMat);
+    waveGroup.add(waveMesh);
+
+    // Entity Group E: Bio / Data Double Helix (2D Ladder -> 3D Rotating Strand)
+    const helixGroup = new THREE.Group();
+    scene.add(helixGroup);
+    const helixNodes: { a: THREE.Mesh; b: THREE.Mesh; bar: THREE.Mesh; y: number; phase: number }[] = [];
+    const sphereBaseGeo = new THREE.SphereGeometry(0.11, 12, 12);
+    const barBaseGeo = new THREE.CylinderGeometry(0.018, 0.018, 1.35, 6);
+    barBaseGeo.rotateZ(Math.PI / 2);
+    const matHelixA = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x7e22ce, emissiveIntensity: 0.45 });
+    const matHelixB = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.45 });
+    const matBar = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.4 });
+    for (let h = 0; h < 18; h++) {
+      const y = (h - 8.5) * 0.32;
+      const a = new THREE.Mesh(sphereBaseGeo, matHelixA);
+      const b = new THREE.Mesh(sphereBaseGeo, matHelixB);
+      const bar = new THREE.Mesh(barBaseGeo, matBar);
+      a.position.y = y;
+      b.position.y = y;
+      bar.position.y = y;
+      helixGroup.add(a, b, bar);
+      helixNodes.push({ a, b, bar, y, phase: h * 0.48 });
+    }
+
+    // Entity Group F: Aurora Borealis Ribbons
+    const auroraGroup = new THREE.Group();
+    scene.add(auroraGroup);
+    const auroraRibbons: { mesh: THREE.Mesh; geo: THREE.PlaneGeometry; offset: number }[] = [];
+    const ribbonColors = [0x34d399, 0x22d3ee, 0x818cf8];
+    for (let r = 0; r < 3; r++) {
+      const rGeo = new THREE.PlaneGeometry(24, 3.6, 48, 4);
+      const rMat = new THREE.MeshBasicMaterial({
+        color: ribbonColors[r],
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const rMesh = new THREE.Mesh(rGeo, rMat);
+      rMesh.position.set(0, 1.4 + r * 0.75, -10 - r * 2.5);
+      auroraGroup.add(rMesh);
+      auroraRibbons.push({ mesh: rMesh, geo: rGeo, offset: r * 1.7 });
+    }
+
+    // Entity Group G: Doctor Strange Sling-Ring & Mirror Dimension Portal
+    const portalGroup = new THREE.Group();
+    scene.add(portalGroup);
+    const portalRings: THREE.Mesh[] = [];
+    const portalRadii = [1.55, 1.32, 1.08, 0.85];
+    portalRadii.forEach((rad, idx) => {
+      const rMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.022 - idx * 0.003, 10, 64),
+        new THREE.MeshBasicMaterial({
+          color: idx % 2 === 0 ? 0xff8c24 : 0xfef08a,
+          transparent: true,
+          opacity: 0.78,
+        })
+      );
+      portalGroup.add(rMesh);
+      portalRings.push(rMesh);
+    });
+    const portalMandala = new THREE.Mesh(
+      new THREE.RingGeometry(1.02, 1.48, 8, 1),
+      new THREE.MeshBasicMaterial({
+        color: 0xfb923c,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.5,
+      })
+    );
+    portalGroup.add(portalMandala);
+    const mirrorShards: THREE.Mesh[] = [];
+    const shardGeo = new THREE.OctahedronGeometry(0.24, 0);
+    for (let m = 0; m < 10; m++) {
+      const shard = new THREE.Mesh(
+        shardGeo,
+        new THREE.MeshPhysicalMaterial({
+          color: 0xffedd5,
+          metalness: 0.25,
+          roughness: 0.08,
+          clearcoat: 1.0,
+          transparent: true,
+          opacity: 0.55,
+        })
+      );
+      const ang = (m / 10) * Math.PI * 2;
+      shard.position.set(Math.cos(ang) * 2.1, Math.sin(ang) * 2.1, (m % 3 - 1) * 0.9);
+      portalGroup.add(shard);
+      mirrorShards.push(shard);
+    }
+
+    // Entity Group H: Endgame Quantum Hyperspace Tunnel
+    const quantumGroup = new THREE.Group();
+    scene.add(quantumGroup);
+    const quantumRings: THREE.Mesh[] = [];
+    for (let q = 0; q < 16; q++) {
+      const qMat = new THREE.MeshBasicMaterial({
+        color: q % 3 === 0 ? 0xf43f5e : q % 3 === 1 ? 0x38bdf8 : 0xfbbf24,
+        wireframe: q % 2 === 0,
+        transparent: true,
+        opacity: 0.48,
+      });
+      const qMesh = new THREE.Mesh(new THREE.TorusGeometry(1.65 + (q % 2) * 0.25, 0.025, 8, 36), qMat);
+      qMesh.position.z = -q * 1.4;
+      quantumGroup.add(qMesh);
+      quantumRings.push(qMesh);
+    }
+
+    // Entity Group I: Iron Man Holographic Arc HUD
+    const starkGroup = new THREE.Group();
+    scene.add(starkGroup);
+    const starkCore = new THREE.Mesh(
+      new THREE.TorusGeometry(0.58, 0.08, 14, 48),
+      new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.85 })
+    );
+    starkGroup.add(starkCore);
+    const starkCenter = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.32, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe, wireframe: true })
+    );
+    starkGroup.add(starkCenter);
+    const starkRings: THREE.Mesh[] = [];
+    for (let k = 0; k < 4; k++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.95 + k * 0.36, 0.014, 6, 48),
+        new THREE.MeshBasicMaterial({
+          color: k % 2 === 0 ? 0x38bdf8 : 0x7dd3fc,
+          wireframe: k === 2,
+          transparent: true,
+          opacity: 0.65,
+        })
+      );
+      starkGroup.add(ring);
+      starkRings.push(ring);
+    }
+
+    // Entity Group J: Wakanda Vibranium Sand Hologram
+    const vibraniumGroup = new THREE.Group();
+    scene.add(vibraniumGroup);
+    const vibGeo = new THREE.PlaneGeometry(16, 12, 42, 32);
+    const vibMat = new THREE.PointsMaterial({
+      color: 0xc084fc,
+      size: 0.085,
+      transparent: true,
+      opacity: 0.78,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const vibPoints = new THREE.Points(vibGeo, vibMat);
+    vibraniumGroup.add(vibPoints);
+
+    // Entity Group K: Spider-Man 3D Tensile Web Matrix & Pendulum
+    const spiderGroup = new THREE.Group();
+    scene.add(spiderGroup);
+    const webRings: THREE.Line[] = [];
+    const webSpokes = 12;
+    for (let r = 1; r <= 5; r++) {
+      const rad = r * 0.42;
+      const pts: THREE.Vector3[] = [];
+      for (let s = 0; s <= webSpokes; s++) {
+        const a = (s / webSpokes) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, Math.sin(a) * rad, 0));
+      }
+      const wLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({
+          color: r % 2 === 0 ? 0xef4444 : 0xe2e8f0,
+          transparent: true,
+          opacity: 0.65,
+        })
+      );
+      spiderGroup.add(wLine);
+      webRings.push(wLine);
+    }
+    for (let s = 0; s < webSpokes; s++) {
+      const a = (s / webSpokes) * Math.PI * 2;
+      const spoke = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(Math.cos(a) * 2.25, Math.sin(a) * 2.25, -0.5),
+        ]),
+        new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.5 })
+      );
+      spiderGroup.add(spoke);
+    }
+    const spiderSwingPivot = new THREE.Group();
+    spiderSwingPivot.position.set(0, 1.9, 0.3);
+    const swingThread = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1.9, 0)]),
+      new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85 })
+    );
+    const spiderNode = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.2, 0),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.5 })
+    );
+    spiderNode.position.set(0, -1.9, 0);
+    spiderSwingPivot.add(swingThread, spiderNode);
+    spiderGroup.add(spiderSwingPivot);
+
+    // Entity Group L: Thor Golden/Yellow Zeus Lightning Storm (contrasted with Iron Man crimson/cyan)
+    const thorGroup = new THREE.Group();
+    scene.add(thorGroup);
+    const thorCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.45, 1),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.9 })
+    );
+    thorGroup.add(thorCore);
+    const ironContrastRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.15, 0.03, 10, 48),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x38bdf8, emissiveIntensity: 0.45 })
+    );
+    thorGroup.add(ironContrastRing);
+    const lightningBolts: { line: THREE.Line; pos: Float32Array; angle: number }[] = [];
+    const boltSegments = 10;
+    for (let b = 0; b < 8; b++) {
+      const arr = new Float32Array(boltSegments * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const line = new THREE.Line(
+        geo,
+        new THREE.LineBasicMaterial({ color: b % 2 === 0 ? 0xfde047 : 0xfacc15, transparent: true, opacity: 0.92 })
+      );
+      thorGroup.add(line);
+      lightningBolts.push({ line, pos: arr, angle: (b / 8) * Math.PI * 2 });
+    }
+
+    // Entity Group M: Lord Vishnu Cosmic Sudarshan Chakra (Ramayana Epic Aesthetic)
+    const vishnuGroup = new THREE.Group();
+    scene.add(vishnuGroup);
+    const vishnuBlueCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.44, 24, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0x1d4ed8,
+        emissive: 0x2563eb,
+        emissiveIntensity: 0.65,
+        metalness: 0.45,
+        roughness: 0.25,
+      })
+    );
+    vishnuGroup.add(vishnuBlueCore);
+    const chakraHub = new THREE.Group();
+    const chakraGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.72,
+      metalness: 0.85,
+      roughness: 0.2,
+    });
+    const chakraRim = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.045, 12, 64), chakraGoldMat);
+    chakraHub.add(chakraRim);
+    // 16 serrated Sudarshan rays
+    const rayGeo = new THREE.ConeGeometry(0.08, 0.42, 4);
+    for (let r = 0; r < 16; r++) {
+      const ang = (r / 16) * Math.PI * 2;
+      const ray = new THREE.Mesh(rayGeo, chakraGoldMat);
+      ray.position.set(Math.cos(ang) * 1.62, Math.sin(ang) * 1.62, 0);
+      ray.rotation.z = ang - Math.PI / 2;
+      chakraHub.add(ray);
+    }
+    vishnuGroup.add(chakraHub);
+    // 12-petal glowing celestial lotus ring
+    const lotusHub = new THREE.Group();
+    const petalGeo = new THREE.ConeGeometry(0.14, 0.48, 5);
+    const lotusMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xfbbf24,
+      emissiveIntensity: 0.45,
+      transparent: true,
+      opacity: 0.85,
+    });
+    for (let l = 0; l < 12; l++) {
+      const ang = (l / 12) * Math.PI * 2;
+      const petal = new THREE.Mesh(petalGeo, lotusMat);
+      petal.position.set(Math.cos(ang) * 0.88, Math.sin(ang) * 0.88, 0);
+      petal.rotation.z = ang - Math.PI / 2;
+      lotusHub.add(petal);
+    }
+    vishnuGroup.add(lotusHub);
+    const cosmicHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.014, 8, 64),
+      new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.55 })
+    );
+    vishnuGroup.add(cosmicHalo);
 
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const handlePointerMove = (e: PointerEvent) => {
@@ -691,8 +1027,247 @@ export function CinemaStage({
 
       const showPlanes = cfg.entityMode === 'squadron' || cfg.entityMode === 'winter-squadron';
       const showOrbital = cfg.entityMode === 'orbital-nodes';
+      const showOrrery = cfg.entityMode === 'solar-orrery';
+      const showWave = cfg.entityMode === 'cyber-grid-wave';
+      const showHelix = cfg.entityMode === 'dna-helix';
+      const showAurora = cfg.entityMode === 'aurora-ribbons';
+      const showPortal = cfg.entityMode === 'doctor-strange-portal';
+      const showQuantum = cfg.entityMode === 'quantum-realm-tunnel';
+      const showStark = cfg.entityMode === 'stark-arc-hud';
+      const showVibranium = cfg.entityMode === 'vibranium-sand';
+      const showSpider = cfg.entityMode === 'spider-web-matrix';
+      const showThor = cfg.entityMode === 'thor-golden-lightning';
+      const showVishnu = cfg.entityMode === 'vishnu-cosmic-chakra';
+
       squadronGroup.visible = showPlanes;
       orbitalGroup.visible = showOrbital;
+      orreryGroup.visible = showOrrery;
+      waveGroup.visible = showWave;
+      helixGroup.visible = showHelix;
+      auroraGroup.visible = showAurora;
+      portalGroup.visible = showPortal;
+      quantumGroup.visible = showQuantum;
+      starkGroup.visible = showStark;
+      vibraniumGroup.visible = showVibranium;
+      spiderGroup.visible = showSpider;
+      thorGroup.visible = showThor;
+      vishnuGroup.visible = showVishnu;
+
+      if (showPortal) {
+        portalGroup.scale.setScalar(lerp(0.55, 1.25, morph3D));
+        portalGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.45, camera.position.z - 8.2),
+          morph3D
+        );
+        portalGroup.rotation.y = lerp(0, mouse.x * 0.28, morph3D);
+        portalGroup.rotation.x = lerp(0, -mouse.y * 0.22, morph3D);
+        portalMandala.rotation.z = elapsed * 0.9 * cfg.flightSpeed;
+        portalRings.forEach((rMesh, idx) => {
+          rMesh.rotation.z = elapsed * (idx % 2 === 0 ? 1.4 : -1.1) * cfg.flightSpeed;
+          rMesh.rotation.x = lerp(0, Math.sin(elapsed * 0.7 + idx) * 0.28, morph3D);
+          rMesh.position.z = lerp(0, (idx - 1.5) * 0.35, morph3D);
+        });
+        mirrorShards.forEach((shard, idx) => {
+          shard.rotation.x = elapsed * (0.6 + idx * 0.08);
+          shard.rotation.y = elapsed * (0.8 - idx * 0.05);
+          shard.scale.setScalar(lerp(0.15, 1.0, morph3D));
+        });
+      }
+
+      if (showQuantum) {
+        quantumGroup.scale.setScalar(lerp(0.42, 1.2, morph3D));
+        quantumGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.5, -mouse.y * 0.3, camera.position.z - 4.0),
+          morph3D
+        );
+        quantumRings.forEach((qMesh, q) => {
+          const zTravel = ((q * 1.4 - elapsed * 4.5 * cfg.flightSpeed) % 22.4 + 22.4) % 22.4;
+          qMesh.position.z = lerp(0, -zTravel, morph3D);
+          qMesh.rotation.z = elapsed * (q % 2 === 0 ? 0.8 : -0.6) * cfg.flightSpeed;
+          qMesh.rotation.x = lerp(0, Math.sin(elapsed + q * 0.4) * 0.14, morph3D);
+        });
+      }
+
+      if (showStark) {
+        starkGroup.scale.setScalar(lerp(0.48, 1.12, morph3D));
+        starkGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.45, camera.position.z - 8.0),
+          morph3D
+        );
+        starkCenter.rotation.y = elapsed * 1.2 * cfg.flightSpeed;
+        starkCenter.rotation.x = elapsed * 0.8 * cfg.flightSpeed;
+        starkCore.rotation.z = -elapsed * 0.5 * cfg.flightSpeed;
+        starkRings.forEach((ring, k) => {
+          ring.position.z = lerp(0, (k - 1.5) * 0.55, morph3D);
+          ring.rotation.x = lerp(0, Math.sin(elapsed * 0.65 + k) * 0.42 + mouse.y * 0.25, morph3D);
+          ring.rotation.y = lerp(0, Math.cos(elapsed * 0.55 + k) * 0.42 + mouse.x * 0.25, morph3D);
+          ring.rotation.z = elapsed * (k % 2 === 0 ? 0.7 : -0.9) * cfg.flightSpeed;
+        });
+      }
+
+      if (showVibranium) {
+        vibraniumGroup.scale.setScalar(lerp(0.24, 1.05, morph3D));
+        vibraniumGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(0, -1.6, camera.position.z - 9.5),
+          morph3D
+        );
+        vibraniumGroup.rotation.x = lerp(0, -Math.PI / 2.6, morph3D);
+        const vAttr = vibGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < vAttr.count; i++) {
+          const x = vAttr.getX(i);
+          const y = vAttr.getY(i);
+          const dist = Math.hypot(x - mouse.x * 4, y + mouse.y * 3);
+          const pulse = Math.sin(dist * 1.2 - elapsed * 3.2 * cfg.flightSpeed) * 0.65 + Math.cos(x * 0.5 + elapsed) * 0.35;
+          vAttr.setZ(i, pulse * lerp(0.03, 1.0, morph3D));
+        }
+        vAttr.needsUpdate = true;
+      }
+
+      if (showSpider) {
+        spiderGroup.scale.setScalar(lerp(0.5, 1.15, morph3D));
+        spiderGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.4, camera.position.z - 8.2),
+          morph3D
+        );
+        spiderGroup.rotation.y = lerp(0, mouse.x * 0.28, morph3D);
+        spiderGroup.rotation.x = lerp(0, -mouse.y * 0.18, morph3D);
+        webRings.forEach((ring, idx) => {
+          ring.position.z = lerp(0, -idx * 0.32 * Math.sin(elapsed * 0.8 + idx), morph3D);
+        });
+        spiderSwingPivot.rotation.z = Math.sin(elapsed * 1.6 * cfg.flightSpeed) * 0.48 * morph3D;
+        spiderNode.rotation.y = elapsed * 2.0;
+      }
+
+      if (showThor) {
+        thorGroup.scale.setScalar(lerp(0.5, 1.15, morph3D));
+        thorGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, camera.position.z - 8.0),
+          morph3D
+        );
+        thorCore.rotation.y = elapsed * 1.8 * cfg.flightSpeed;
+        thorCore.rotation.x = elapsed * 1.1 * cfg.flightSpeed;
+        ironContrastRing.rotation.x = lerp(0, Math.sin(elapsed * 0.9) * 0.65, morph3D);
+        ironContrastRing.rotation.y = elapsed * 1.3 * cfg.flightSpeed;
+        const flickerSeed = Math.floor(elapsed * 18 * cfg.flightSpeed);
+        lightningBolts.forEach((bolt, bIdx) => {
+          const baseAng = bolt.angle + elapsed * 0.55 * cfg.flightSpeed;
+          const boltLen = lerp(1.3, 2.8, morph3D);
+          for (let s = 0; s < boltSegments; s++) {
+            const frac = s / (boltSegments - 1);
+            const jitter =
+              s === 0
+                ? 0
+                : Math.sin(flickerSeed * 7.3 + bIdx * 13 + s * 5.7) * 0.24 * lerp(0.3, 1.0, morph3D);
+            const r = frac * boltLen;
+            const x = Math.cos(baseAng) * r + jitter;
+            const y = Math.sin(baseAng) * r + Math.cos(flickerSeed * 3.1 + s + bIdx) * 0.18;
+            const z = Math.sin(frac * Math.PI + bIdx) * 0.55 * morph3D;
+            bolt.pos[s * 3] = x;
+            bolt.pos[s * 3 + 1] = y;
+            bolt.pos[s * 3 + 2] = z;
+          }
+          bolt.line.geometry.attributes.position.needsUpdate = true;
+        });
+      }
+
+      if (showVishnu) {
+        vishnuGroup.scale.setScalar(lerp(0.46, 1.15, morph3D));
+        vishnuGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.4, camera.position.z - 8.2),
+          morph3D
+        );
+        vishnuGroup.rotation.y = lerp(0, mouse.x * 0.25, morph3D);
+        vishnuGroup.rotation.x = lerp(0, -mouse.y * 0.2, morph3D);
+        chakraHub.rotation.z = elapsed * 1.45 * cfg.flightSpeed;
+        chakraHub.position.z = lerp(0, 0.25, morph3D);
+        lotusHub.rotation.z = -elapsed * 0.65 * cfg.flightSpeed;
+        lotusHub.position.z = lerp(0, -0.2, morph3D);
+        cosmicHalo.rotation.x = lerp(0, Math.sin(elapsed * 0.5) * 0.55, morph3D);
+        cosmicHalo.rotation.y = elapsed * 0.7 * cfg.flightSpeed;
+      }
+
+      if (showOrrery) {
+        orreryGroup.scale.setScalar(lerp(0.48, 1.05, morph3D));
+        orreryGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 1.0, -mouse.y * 0.5, camera.position.z - 8.6),
+          morph3D
+        );
+        orreryGroup.rotation.x = lerp(Math.PI / 2, 0.35 + mouse.y * 0.15, morph3D);
+        orreryGroup.rotation.z = lerp(0, 0.18 + mouse.x * 0.15, morph3D);
+        planetPivots.forEach((pl) => {
+          pl.pivot.rotation.y = elapsed * pl.speed * cfg.flightSpeed;
+          pl.mesh.rotation.y = elapsed * 0.8;
+        });
+      }
+
+      if (showWave) {
+        waveGroup.scale.setScalar(lerp(0.22, 1.0, morph3D));
+        waveGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(0, -1.8, camera.position.z - 10.5),
+          morph3D
+        );
+        waveGroup.rotation.x = lerp(0, -Math.PI / 2.5, morph3D);
+        const wAttr = waveGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < wAttr.count; i++) {
+          const x = wAttr.getX(i);
+          const y = wAttr.getY(i);
+          const zAmp = lerp(0.02, 0.85, morph3D);
+          const z =
+            (Math.sin(x * 0.65 + elapsed * 1.6 * cfg.flightSpeed) +
+              Math.cos(y * 0.75 + elapsed * 1.2 * cfg.flightSpeed)) *
+            0.5 *
+            zAmp;
+          wAttr.setZ(i, z);
+        }
+        wAttr.needsUpdate = true;
+        waveMat.color.set(cfg.keyLightColor);
+      }
+
+      if (showHelix) {
+        helixGroup.scale.setScalar(lerp(0.42, 0.95, morph3D));
+        helixGroup.position.lerpVectors(
+          figWorldCenter,
+          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, camera.position.z - 8.2),
+          morph3D
+        );
+        helixGroup.rotation.z = lerp(0.25, -0.3 + mouse.x * 0.2, morph3D);
+        const twist = elapsed * 1.4 * cfg.flightSpeed;
+        helixNodes.forEach((n) => {
+          const depthScale = lerp(0.05, 0.68, morph3D);
+          const angle = n.phase + twist * morph3D;
+          const x = Math.cos(angle) * 0.68;
+          const z = Math.sin(angle) * depthScale;
+          n.a.position.set(x, n.y, z);
+          n.b.position.set(-x, n.y, -z);
+          n.bar.rotation.y = -Math.atan2(z, x);
+          n.bar.scale.x = Math.hypot(x, z) / 0.68;
+        });
+      }
+
+      if (showAurora) {
+        auroraGroup.position.z = camera.position.z - 1.5;
+        auroraRibbons.forEach((rib) => {
+          const posAttr = rib.geo.attributes.position as THREE.BufferAttribute;
+          for (let i = 0; i < posAttr.count; i++) {
+            const x = posAttr.getX(i);
+            const yBase = posAttr.getY(i);
+            const zWave =
+              Math.sin(x * 0.35 + elapsed * 0.85 * cfg.flightSpeed + rib.offset) * 1.4 +
+              Math.cos(yBase * 0.8 + elapsed * 0.5) * 0.35;
+            posAttr.setZ(i, zWave);
+          }
+          posAttr.needsUpdate = true;
+        });
+      }
 
       if (showOrbital) {
         const orbScale = lerp(0.55, 1.0, morph3D);
