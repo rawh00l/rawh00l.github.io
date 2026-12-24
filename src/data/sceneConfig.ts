@@ -79,7 +79,7 @@ export const PREBUILT_ENTITY_MODES: Array<{ id: EntityMode; label: string; summa
   { id: 'squadron', label: 'WWII Fighter Squadron (2D to 3D)', summary: 'Contoured aircraft lifting from 2D blueprint into 3D banked flight.' },
   { id: 'winter-squadron', label: 'Winter Arc Squadron + Snowfall', summary: 'Arctic fighter formation with frost contrails and falling snow.' },
   { id: 'vishnu-cosmic-chakra', label: 'Lord Vishnu Cosmic Sudarshan Chakra', summary: 'Ramayana epic aesthetic: 16-ray Sudarshan Chakra, celestial lotus & cosmic blue aura.' },
-  { id: 'thor-golden-lightning', label: 'Thor Golden Lightning Storm', summary: 'Jagged golden-yellow Zeus thunderbolts contrasting with crimson-cyan storm core.' },
+  { id: 'thor-golden-lightning', label: 'Thor Bifrost & Golden Lightning', summary: 'Wakanda Bifrost sky beam, Stormbreaker drop, volumetric golden lightning & Iron Man contrast.' },
   { id: 'spider-web-matrix', label: 'Spider-Man 3D Web Matrix', summary: 'Tensile radial web lattice stretching into 3D depth with swinging web pendulum.' },
   { id: 'stark-arc-hud', label: 'Iron Man Holographic Arc HUD', summary: '2D schematic separating into counter-rotating 3D cyan gyroscopes & core.' },
   { id: 'doctor-strange-portal', label: 'Sling-Ring Mirror Portal', summary: '2D mystic mandala unfolding into spinning spark rings & Mirror Dimension shards.' },
@@ -139,8 +139,8 @@ export const SCENE_PRESETS: Record<ScenePresetId, { label: string; description: 
     },
   },
   'thor-golden-lightning': {
-    label: 'Thor Golden Lightning vs Iron Man Contrast',
-    description: 'Zeus yellow-gold lightning arcs contrasted with crimson & cyan storm rings.',
+    label: 'Thor Bifrost Entry vs Iron Man Contrast',
+    description: 'Bifrost sky pillar, 3D Stormbreaker drop, volumetric golden lightning & Iron Man Arc rings.',
     config: {
       ...DEFAULT_SCENE_CONFIG,
       preset: 'thor-golden-lightning',

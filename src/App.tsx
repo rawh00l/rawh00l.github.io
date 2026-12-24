@@ -12,6 +12,7 @@ import { ActCreditsPortal } from './components/ActCreditsPortal';
 import { BottomScrubber } from './components/BottomScrubber';
 import { AdminSceneStudio } from './components/AdminSceneStudio';
 import { cinemaAudio } from './utils/cinemaAudio';
+import { SCENE_PRESETS, type ScenePresetId } from './data/sceneConfig';
 import {
   DEFAULT_SITE_CONFIG,
   clearLocalSiteOverride,
@@ -41,9 +42,14 @@ export function App() {
   const [cinemaScopeOverride, setCinemaScopeOverride] = useState<boolean | null>(null);
   const [is2DPreviewOverride, setIs2DPreviewOverride] = useState(false);
   const [autoTourActive, setAutoTourActive] = useState(false);
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(
-    () => loadLocalSiteOverride() || DEFAULT_SITE_CONFIG
-  );
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => {
+    const base = loadLocalSiteOverride() || DEFAULT_SITE_CONFIG;
+    const presetParam = new URLSearchParams(window.location.search).get('preset') as ScenePresetId | null;
+    if (presetParam && SCENE_PRESETS[presetParam]) {
+      return { ...base, scene: { ...SCENE_PRESETS[presetParam].config } };
+    }
+    return base;
+  });
   const [adminOpen, setAdminOpen] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('admin') === '1' || params.has('code') || window.location.hash === '#admin';
@@ -58,8 +64,13 @@ export function App() {
       if (!res.ok) return;
       const remote = (await res.json()) as Partial<SiteConfig>;
       const merged = mergeSiteConfig(remote);
+      const presetParam = new URLSearchParams(window.location.search).get('preset') as ScenePresetId | null;
       if (forceApply || !loadLocalSiteOverride()) {
-        setSiteConfig(merged);
+        if (!forceApply && presetParam && SCENE_PRESETS[presetParam]) {
+          setSiteConfig({ ...merged, scene: { ...SCENE_PRESETS[presetParam].config } });
+        } else {
+          setSiteConfig(merged);
+        }
       }
     } catch {
       // fallback to DEFAULT_SITE_CONFIG

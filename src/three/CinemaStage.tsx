@@ -799,31 +799,316 @@ export function CinemaStage({
     spiderSwingPivot.add(swingThread, spiderNode);
     spiderGroup.add(spiderSwingPivot);
 
-    // Entity Group L: Thor Golden/Yellow Zeus Lightning Storm (contrasted with Iron Man crimson/cyan)
+    // Entity Group L: Thor Wakanda Bifrost Entry, Stormbreaker & Volumetric Golden Lightning (Iron Man Contrast)
     const thorGroup = new THREE.Group();
     scene.add(thorGroup);
-    const thorCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.45, 1),
-      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.9 })
+
+    const thorFlashLight = new THREE.PointLight(0xfde047, 0, 22, 1.5);
+    thorFlashLight.position.set(0, 0.3, 0.8);
+    thorGroup.add(thorFlashLight);
+
+    // A. Volumetric Bifrost Sky Pillar
+    const bifrostBeamGroup = new THREE.Group();
+    thorGroup.add(bifrostBeamGroup);
+    const bifrostBeamInnerMat = new THREE.MeshBasicMaterial({
+      color: 0xfffbeb,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bifrostBeamMidMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      transparent: true,
+      opacity: 0.32,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bifrostBeamOuterMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bifrostBeamPrismMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.1,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const bifrostBeamInner = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.28, 15, 24, 1, true),
+      bifrostBeamInnerMat
     );
-    thorGroup.add(thorCore);
-    const ironContrastRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.15, 0.03, 10, 48),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x38bdf8, emissiveIntensity: 0.45 })
+    const bifrostBeamMid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.72, 15, 24, 1, true),
+      bifrostBeamMidMat
     );
-    thorGroup.add(ironContrastRing);
-    const lightningBolts: { line: THREE.Line; pos: Float32Array; angle: number }[] = [];
-    const boltSegments = 10;
-    for (let b = 0; b < 8; b++) {
-      const arr = new Float32Array(boltSegments * 3);
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-      const line = new THREE.Line(
-        geo,
-        new THREE.LineBasicMaterial({ color: b % 2 === 0 ? 0xfde047 : 0xfacc15, transparent: true, opacity: 0.92 })
+    const bifrostBeamOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 1.38, 15, 24, 1, true),
+      bifrostBeamOuterMat
+    );
+    const bifrostBeamPrism = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.12, 1.65, 15, 24, 1, true),
+      bifrostBeamPrismMat
+    );
+    bifrostBeamInner.position.y = 6.1;
+    bifrostBeamMid.position.y = 6.1;
+    bifrostBeamOuter.position.y = 6.1;
+    bifrostBeamPrism.position.y = 6.1;
+    bifrostBeamGroup.add(bifrostBeamInner, bifrostBeamMid, bifrostBeamOuter, bifrostBeamPrism);
+
+    const beamStreaks: THREE.Mesh[] = [];
+    const streakGeo = new THREE.CylinderGeometry(0.014, 0.022, 2.4, 6);
+    for (let st = 0; st < 8; st++) {
+      const sMesh = new THREE.Mesh(
+        streakGeo,
+        new THREE.MeshBasicMaterial({
+          color: st % 3 === 0 ? 0xfffbeb : st % 3 === 1 ? 0xfacc15 : 0x38bdf8,
+          transparent: true,
+          opacity: 0.55,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
       );
-      thorGroup.add(line);
-      lightningBolts.push({ line, pos: arr, angle: (b / 8) * Math.PI * 2 });
+      const ang = (st / 8) * Math.PI * 2;
+      const rad = 0.35 + (st % 3) * 0.25;
+      sMesh.position.set(Math.cos(ang) * rad, 1.5 + st * 1.1, Math.sin(ang) * rad);
+      bifrostBeamGroup.add(sMesh);
+      beamStreaks.push(sMesh);
+    }
+
+    // B. Engraved Bifrost Ground Impact Rune Seal & Shockwave
+    const bifrostSealGroup = new THREE.Group();
+    bifrostSealGroup.position.set(0, -1.15, 0);
+    thorGroup.add(bifrostSealGroup);
+
+    const sealMatPrimary = new THREE.MeshBasicMaterial({
+      color: 0xfde047,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const sealMatSecondary = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const sealRing1 = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.52, 48), sealMatPrimary);
+    const sealRing2 = new THREE.Mesh(new THREE.RingGeometry(0.84, 0.9, 56), sealMatSecondary);
+    const sealRing3 = new THREE.Mesh(new THREE.RingGeometry(1.24, 1.32, 64), sealMatPrimary);
+    const sealRing4 = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.67, 64), sealMatSecondary);
+    const sealDiscGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(1.25, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0xfacc15,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    bifrostSealGroup.add(sealRing1, sealRing2, sealRing3, sealRing4, sealDiscGlow);
+
+    const runeSpokeGeo = new THREE.BoxGeometry(0.036, 0.34, 0.015);
+    for (let rk = 0; rk < 12; rk++) {
+      const spoke = new THREE.Mesh(runeSpokeGeo, rk % 2 === 0 ? sealMatPrimary : sealMatSecondary);
+      const a = (rk / 12) * Math.PI * 2;
+      spoke.position.set(Math.cos(a) * 1.07, Math.sin(a) * 1.07, 0);
+      spoke.rotation.z = a + Math.PI * 0.5;
+      bifrostSealGroup.add(spoke);
+    }
+
+    const shockwaveMat = new THREE.MeshBasicMaterial({
+      color: 0xfffbeb,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const thorShockwave = new THREE.Mesh(new THREE.RingGeometry(0.82, 1.0, 56), shockwaveMat);
+    bifrostSealGroup.add(thorShockwave);
+
+    // C. Procedural 3D Stormbreaker Axe-Hammer
+    const stormbreakerGroup = new THREE.Group();
+    thorGroup.add(stormbreakerGroup);
+
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0x5c3a21,
+      roughness: 0.78,
+      metalness: 0.12,
+    });
+    const uruMetalMat = new THREE.MeshStandardMaterial({
+      color: 0xdbeafe,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.25,
+      metalness: 0.92,
+      roughness: 0.18,
+    });
+    const uruGoldGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      emissive: 0xfacc15,
+      emissiveIntensity: 1.35,
+      metalness: 0.6,
+      roughness: 0.2,
+    });
+
+    const handleLower = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 1.05, 10), woodMat);
+    handleLower.position.set(0.02, -0.58, 0);
+    handleLower.rotation.z = -0.05;
+    const handleUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.038, 0.85, 10), woodMat);
+    handleUpper.position.set(-0.015, 0.28, 0);
+    handleUpper.rotation.z = 0.04;
+    const collarWrap = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.022, 8, 20), uruGoldGlowMat);
+    collarWrap.position.set(0, 0.52, 0);
+    collarWrap.rotation.x = Math.PI * 0.5;
+
+    const axeShape = new THREE.Shape();
+    axeShape.moveTo(0.06, 0.42);
+    axeShape.quadraticCurveTo(0.46, 0.52, 0.58, 0.78);
+    axeShape.quadraticCurveTo(0.66, 0.55, 0.56, 0.26);
+    axeShape.quadraticCurveTo(0.32, 0.34, 0.06, 0.38);
+    const axeGeo = new THREE.ExtrudeGeometry(axeShape, {
+      depth: 0.1,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.022,
+      bevelSegments: 2,
+    });
+    axeGeo.translate(0, 0, -0.05);
+    const axeBlade = new THREE.Mesh(axeGeo, uruMetalMat);
+
+    const axeEdgeGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.018, 8, 24, Math.PI * 0.72),
+      uruGoldGlowMat
+    );
+    axeEdgeGlow.position.set(0.36, 0.52, 0);
+    axeEdgeGlow.rotation.z = -0.35;
+
+    const hammerHead = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.22), uruMetalMat);
+    hammerHead.position.set(-0.16, 0.52, 0);
+    const hammerRuneCore = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.24), uruGoldGlowMat);
+    hammerRuneCore.position.set(-0.16, 0.52, 0);
+
+    stormbreakerGroup.add(
+      handleLower,
+      handleUpper,
+      collarWrap,
+      axeBlade,
+      axeEdgeGlow,
+      hammerHead,
+      hammerRuneCore
+    );
+
+    // D. Volumetric 3D Forked Lightning Pool (thick additive plasma core + gold outer aura)
+    interface ThorBoltSegment {
+      core: THREE.Mesh;
+      glow: THREE.Mesh;
+    }
+    interface ThorVolumetricBolt {
+      segments: ThorBoltSegment[];
+      kind: 'sky' | 'radial' | 'fork';
+      angle: number;
+      phase: number;
+    }
+    const thorBolts: ThorVolumetricBolt[] = [];
+    const unitCylGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, false);
+    const boltCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xfffef2,
+      transparent: true,
+      opacity: 0.96,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const boltGlowGoldMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      transparent: true,
+      opacity: 0.44,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const boltGlowAmberMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.36,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const totalBolts = 16;
+    const segsPerBolt = 6;
+    for (let b = 0; b < totalBolts; b++) {
+      const kind: 'sky' | 'radial' | 'fork' = b < 5 ? 'sky' : b < 11 ? 'radial' : 'fork';
+      const segs: ThorBoltSegment[] = [];
+      for (let s = 0; s < segsPerBolt; s++) {
+        const core = new THREE.Mesh(unitCylGeo, boltCoreMat);
+        const glow = new THREE.Mesh(unitCylGeo, b % 2 === 0 ? boltGlowGoldMat : boltGlowAmberMat);
+        thorGroup.add(core, glow);
+        segs.push({ core, glow });
+      }
+      thorBolts.push({
+        segments: segs,
+        kind,
+        angle: (b / totalBolts) * Math.PI * 2,
+        phase: b * 1.73,
+      });
+    }
+
+    const _boltUp = new THREE.Vector3(0, 1, 0);
+    const _boltDir = new THREE.Vector3();
+    const _boltMid = new THREE.Vector3();
+    const _boltA = new THREE.Vector3();
+    const _boltB = new THREE.Vector3();
+
+    // E. Contrasting Iron Man Mark-85 Crimson & Arc-Cyan Perimeter Rings
+    const ironManContrastGroup = new THREE.Group();
+    thorGroup.add(ironManContrastGroup);
+    const ironCrimsonRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.78, 0.032, 10, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0xdc2626,
+        emissive: 0x991b1b,
+        emissiveIntensity: 0.55,
+        metalness: 0.85,
+        roughness: 0.22,
+      })
+    );
+    const ironCyanArcRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.54, 0.018, 8, 56),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    ironManContrastGroup.add(ironCrimsonRing, ironCyanArcRing);
+    for (let ip = 0; ip < 4; ip++) {
+      const repulsorNode = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.085, 0),
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      const a = (ip / 4) * Math.PI * 2;
+      repulsorNode.position.set(Math.cos(a) * 1.54, Math.sin(a) * 1.54, 0);
+      ironCyanArcRing.add(repulsorNode);
     }
 
     // Entity Group M: Lord Vishnu Cosmic Sudarshan Chakra (Ramayana Epic Aesthetic)
@@ -1148,36 +1433,170 @@ export function CinemaStage({
       }
 
       if (showThor) {
-        thorGroup.scale.setScalar(lerp(0.5, 1.15, morph3D));
+        const speed = cfg.flightSpeed;
+        thorGroup.scale.setScalar(lerp(0.42, 1.08, morph3D));
         thorGroup.position.lerpVectors(
           figWorldCenter,
-          new THREE.Vector3(mouse.x * 0.9, -mouse.y * 0.4, camera.position.z - 8.0),
+          new THREE.Vector3(mouse.x * 0.85, -mouse.y * 0.35 + 0.12, camera.position.z - 8.2),
           morph3D
         );
-        thorCore.rotation.y = elapsed * 1.8 * cfg.flightSpeed;
-        thorCore.rotation.x = elapsed * 1.1 * cfg.flightSpeed;
-        ironContrastRing.rotation.x = lerp(0, Math.sin(elapsed * 0.9) * 0.65, morph3D);
-        ironContrastRing.rotation.y = elapsed * 1.3 * cfg.flightSpeed;
-        const flickerSeed = Math.floor(elapsed * 18 * cfg.flightSpeed);
-        lightningBolts.forEach((bolt, bIdx) => {
-          const baseAng = bolt.angle + elapsed * 0.55 * cfg.flightSpeed;
-          const boltLen = lerp(1.3, 2.8, morph3D);
-          for (let s = 0; s < boltSegments; s++) {
-            const frac = s / (boltSegments - 1);
-            const jitter =
-              s === 0
-                ? 0
-                : Math.sin(flickerSeed * 7.3 + bIdx * 13 + s * 5.7) * 0.24 * lerp(0.3, 1.0, morph3D);
-            const r = frac * boltLen;
-            const x = Math.cos(baseAng) * r + jitter;
-            const y = Math.sin(baseAng) * r + Math.cos(flickerSeed * 3.1 + s + bIdx) * 0.18;
-            const z = Math.sin(frac * Math.PI + bIdx) * 0.55 * morph3D;
-            bolt.pos[s * 3] = x;
-            bolt.pos[s * 3 + 1] = y;
-            bolt.pos[s * 3 + 2] = z;
-          }
-          bolt.line.geometry.attributes.position.needsUpdate = true;
+
+        // Thunder surge & Wakanda Bifrost landing impact curve
+        const scrollImpact = Math.sin(clamp01((morph3D - 0.06) / 0.8) * Math.PI);
+        const surgeCycle = (elapsed * 0.72 * speed) % 1;
+        const thunderSurge = Math.pow(Math.max(0, Math.sin(surgeCycle * Math.PI)), 6);
+        const intensityBoost = clamp01(scrollImpact * 0.85 + thunderSurge * 0.9);
+
+        // Dynamic point-light lightning flash illuminating Stormbreaker & Iron Man contrast rings
+        const flashFlicker = Math.sin(elapsed * 42 * speed) * 0.5 + 0.5;
+        thorFlashLight.intensity = lerp(0.8, 7.5, intensityBoost * (0.55 + 0.45 * flashFlicker));
+
+        // Bifrost sky pillar: compact glow inside FIG 01 in 2D, erupts skyward into a celestial beam in 3D
+        const skyRise = smoothstep(0.02, 0.3, morph3D);
+        const beamVis = lerp(0.06, 0.72, morph3D) + scrollImpact * 0.42;
+        bifrostBeamInnerMat.opacity = clamp01(0.34 * beamVis + intensityBoost * 0.22);
+        bifrostBeamMidMat.opacity = clamp01(0.24 * beamVis + intensityBoost * 0.2);
+        bifrostBeamOuterMat.opacity = clamp01(0.14 * beamVis + intensityBoost * 0.16);
+        bifrostBeamPrismMat.opacity = clamp01(0.08 * beamVis + scrollImpact * 0.14);
+        const beamScaleXZ = lerp(0.38, 1.0, morph3D) + intensityBoost * 0.24;
+        bifrostBeamGroup.scale.set(beamScaleXZ, lerp(0.12, 1.0, skyRise), beamScaleXZ);
+        bifrostBeamGroup.rotation.y = elapsed * 1.4 * speed;
+
+        beamStreaks.forEach((streak, sIdx) => {
+          const drop = ((elapsed * 4.8 * speed + sIdx * 1.37) % 10.5);
+          streak.position.y = 8.5 - drop;
+          streak.visible = morph3D > 0.14;
         });
+
+        // Bifrost Ground Rune Seal & Shockwave Ring
+        bifrostSealGroup.position.y = lerp(-0.35, -1.18, morph3D);
+        bifrostSealGroup.rotation.x = lerp(0, -Math.PI * 0.44, morph3D);
+        sealRing1.rotation.z = elapsed * 1.1 * speed;
+        sealRing2.rotation.z = -elapsed * 0.85 * speed;
+        sealRing3.rotation.z = elapsed * 0.55 * speed;
+        sealRing4.rotation.z = -elapsed * 0.4 * speed;
+        sealMatPrimary.opacity = lerp(0.5, 0.95, morph3D) * (0.75 + 0.25 * intensityBoost);
+
+        const shockScale = 0.35 + surgeCycle * 3.1;
+        thorShockwave.scale.setScalar(shockScale);
+        shockwaveMat.opacity = morph3D * (1 - surgeCycle) * (0.78 * thunderSurge + 0.22);
+
+        // Stormbreaker drops from sky during scroll transition and slams upright into the rune core
+        const diveArc = Math.sin(clamp01(morph3D * 1.15) * Math.PI);
+        stormbreakerGroup.scale.setScalar(lerp(1.12, 1.45, morph3D));
+        stormbreakerGroup.position.set(
+          0,
+          lerp(0.08, -0.05, morph3D) + diveArc * 1.45 + Math.sin(elapsed * 2.2 * speed) * 0.05 * morph3D,
+          lerp(0, 0.42, morph3D)
+        );
+        stormbreakerGroup.rotation.x = lerp(0.0, 0.22, morph3D) + diveArc * 0.5;
+        stormbreakerGroup.rotation.y = lerp(0.15, Math.PI * 2 + mouse.x * 0.4, morph3D) + elapsed * 0.35 * morph3D;
+        stormbreakerGroup.rotation.z = lerp(-0.32, -0.18 + Math.sin(elapsed * 1.6) * 0.06, morph3D);
+        uruGoldGlowMat.emissiveIntensity = 1.1 + intensityBoost * 2.4;
+
+        // Volumetric Forked Golden Lightning Bolts
+        const flickerTick = Math.floor(elapsed * 24 * speed);
+        const visibleBoltCap = isMobileViewport ? 10 : totalBolts;
+
+        thorBolts.forEach((bolt, bIdx) => {
+          const active = bIdx < visibleBoltCap && (morph3D > 0.06 || bIdx % 2 === 0);
+          if (!active) {
+            bolt.segments.forEach((seg) => {
+              seg.core.visible = false;
+              seg.glow.visible = false;
+            });
+            return;
+          }
+
+          const rotAng = bolt.angle + elapsed * (bolt.kind === 'sky' ? 0.65 : 1.05) * speed;
+          const jitterAmp = lerp(0.12, 0.34, morph3D) * (1 + intensityBoost * 0.65);
+
+          let startX = 0;
+          let startY = 0.45;
+          let startZ = 0;
+          let endX = 0;
+          let endY = -1.1;
+          let endZ = 0;
+
+          if (bolt.kind === 'sky') {
+            startX = Math.cos(rotAng) * 0.65 * morph3D;
+            startY = lerp(1.6, 5.2, morph3D);
+            startZ = Math.sin(rotAng) * 0.55 * morph3D;
+            endX = Math.cos(rotAng + 0.3) * 0.2;
+            endY = stormbreakerGroup.position.y + 0.42;
+            endZ = 0.1 * morph3D;
+          } else if (bolt.kind === 'radial') {
+            const rad = lerp(1.15, 2.25, morph3D) + intensityBoost * 0.35;
+            startX = 0.08;
+            startY = stormbreakerGroup.position.y + 0.45;
+            startZ = 0.1 * morph3D;
+            endX = Math.cos(rotAng) * rad;
+            endY = lerp(Math.sin(rotAng) * 0.95, -1.1 + Math.sin(bolt.phase + elapsed * 3) * 0.45, morph3D);
+            endZ = Math.sin(rotAng) * rad * morph3D;
+          } else {
+            // Secondary jagged sub-forks branching from mid-storm to Iron Man perimeter
+            const radStart = lerp(0.45, 0.85, morph3D);
+            const radEnd = lerp(1.25, 2.05, morph3D);
+            startX = Math.cos(rotAng) * radStart;
+            startY = lerp(0.3, 1.4, morph3D);
+            startZ = Math.sin(rotAng) * radStart * morph3D;
+            endX = Math.cos(rotAng + 0.48) * radEnd;
+            endY = lerp(Math.sin(rotAng + 0.4) * 1.1, -0.35 + Math.cos(bolt.phase) * 0.8, morph3D);
+            endZ = Math.sin(rotAng + 0.48) * radEnd * morph3D;
+          }
+
+          const thicknessScale = (bolt.kind === 'fork' ? 0.65 : 1.0) * lerp(0.6, 1.15 + intensityBoost * 0.45, morph3D);
+
+          for (let s = 0; s < segsPerBolt; s++) {
+            const seg = bolt.segments[s];
+            const t0 = s / segsPerBolt;
+            const t1 = (s + 1) / segsPerBolt;
+
+            const j0 = s === 0 ? 0 : Math.sin(flickerTick * 9.7 + bIdx * 17 + s * 6.3) * jitterAmp;
+            const k0 = s === 0 ? 0 : Math.cos(flickerTick * 6.1 + bIdx * 11 + s * 4.9) * jitterAmp * 0.7;
+            const j1 = s === segsPerBolt - 1 ? 0 : Math.sin(flickerTick * 9.7 + bIdx * 17 + (s + 1) * 6.3) * jitterAmp;
+            const k1 = s === segsPerBolt - 1 ? 0 : Math.cos(flickerTick * 6.1 + bIdx * 11 + (s + 1) * 4.9) * jitterAmp * 0.7;
+
+            _boltA.set(
+              lerp(startX, endX, t0) + j0,
+              lerp(startY, endY, t0) + k0 * 0.45,
+              (lerp(startZ, endZ, t0) + k0) * morph3D
+            );
+            _boltB.set(
+              lerp(startX, endX, t1) + j1,
+              lerp(startY, endY, t1) + k1 * 0.45,
+              (lerp(startZ, endZ, t1) + k1) * morph3D
+            );
+
+            _boltDir.subVectors(_boltB, _boltA);
+            const segLen = _boltDir.length();
+            if (segLen < 0.005) {
+              seg.core.visible = false;
+              seg.glow.visible = false;
+              continue;
+            }
+            seg.core.visible = true;
+            seg.glow.visible = true;
+
+            _boltMid.addVectors(_boltA, _boltB).multiplyScalar(0.5);
+            _boltDir.normalize();
+
+            seg.core.position.copy(_boltMid);
+            seg.core.quaternion.setFromUnitVectors(_boltUp, _boltDir);
+            seg.core.scale.set(0.016 * thicknessScale, segLen, 0.016 * thicknessScale);
+
+            seg.glow.position.copy(_boltMid);
+            seg.glow.quaternion.copy(seg.core.quaternion);
+            seg.glow.scale.set(0.058 * thicknessScale, segLen, 0.058 * thicknessScale);
+          }
+        });
+
+        // Contrasting Iron Man Mark-85 Crimson & Cyan Perimeter Rings
+        ironManContrastGroup.rotation.x = lerp(0, 0.45 + Math.sin(elapsed * 0.8) * 0.25, morph3D);
+        ironManContrastGroup.rotation.y = lerp(0, elapsed * 0.9 * speed, morph3D);
+        ironCrimsonRing.rotation.z = elapsed * 0.55 * speed;
+        ironCyanArcRing.rotation.z = -elapsed * 1.15 * speed;
+        ironCyanArcRing.rotation.x = lerp(0, Math.cos(elapsed * 1.1) * 0.35, morph3D);
       }
 
       if (showVishnu) {
