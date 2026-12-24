@@ -2,7 +2,13 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { SceneConfig } from '../data/sceneConfig';
 import { AdaptiveFpsController, detectDeviceProfile } from '../utils/devicePerformance';
-import { createSoftParticleTexture } from './proceduralTextures';
+import {
+  createGrootBarkTexture,
+  createNorseRunicMandalaTexture,
+  createRadialGlowTexture,
+  createSoftParticleTexture,
+  createUruMetalTexture,
+} from './proceduralTextures';
 import {
   createIronManScene,
   createSpiderManScene,
@@ -919,76 +925,166 @@ export function CinemaStage({
     const thorShockwave = new THREE.Mesh(new THREE.RingGeometry(0.82, 1.0, 56), shockwaveMat);
     bifrostSealGroup.add(thorShockwave);
 
-    // C. Procedural 3D Stormbreaker Axe-Hammer
+    // C. Ultra-Detailed Nidavellir Uru Stormbreaker & Power Source Aura Farming
     const stormbreakerGroup = new THREE.Group();
     thorGroup.add(stormbreakerGroup);
 
+    const grootTex = createGrootBarkTexture(Math.min(deviceProfile.textureSize, 256));
     const woodMat = new THREE.MeshStandardMaterial({
-      color: 0x5c3a21,
-      roughness: 0.78,
-      metalness: 0.12,
+      map: grootTex,
+      color: 0x6b4423,
+      roughness: 0.72,
+      metalness: 0.14,
     });
+    const uruTextures = createUruMetalTexture(deviceProfile.textureSize);
     const uruMetalMat = new THREE.MeshStandardMaterial({
-      color: 0xdbeafe,
-      emissive: 0x1e293b,
-      emissiveIntensity: 0.25,
-      metalness: 0.92,
-      roughness: 0.18,
+      map: uruTextures.map,
+      emissiveMap: uruTextures.emissiveMap,
+      color: 0xe2e8f0,
+      emissive: 0xfde047,
+      emissiveIntensity: 0.85,
+      metalness: 0.94,
+      roughness: 0.16,
     });
     const uruGoldGlowMat = new THREE.MeshStandardMaterial({
       color: 0xfde047,
       emissive: 0xfacc15,
-      emissiveIntensity: 1.35,
-      metalness: 0.6,
-      roughness: 0.2,
+      emissiveIntensity: 1.55,
+      metalness: 0.65,
+      roughness: 0.18,
+    });
+    const odinBlueMat = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.65,
+      metalness: 0.4,
+      roughness: 0.15,
     });
 
-    const handleLower = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 1.05, 10), woodMat);
-    handleLower.position.set(0.02, -0.58, 0);
-    handleLower.rotation.z = -0.05;
-    const handleUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.038, 0.85, 10), woodMat);
-    handleUpper.position.set(-0.015, 0.28, 0);
-    handleUpper.rotation.z = 0.04;
-    const collarWrap = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.022, 8, 20), uruGoldGlowMat);
-    collarWrap.position.set(0, 0.52, 0);
-    collarWrap.rotation.x = Math.PI * 0.5;
+    // Organic S-curved Groot living wood core shaft + dual intertwined helical vines
+    const shaftCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.07, -1.16, 0.02),
+      new THREE.Vector3(0.05, -0.58, 0.03),
+      new THREE.Vector3(-0.03, 0.08, -0.02),
+      new THREE.Vector3(0.01, 0.68, 0),
+    ]);
+    const mainShaft = new THREE.Mesh(new THREE.TubeGeometry(shaftCurve, 28, 0.044, 10, false), woodMat);
+    stormbreakerGroup.add(mainShaft);
 
+    for (let v = 0; v < 2; v++) {
+      const vinePts: THREE.Vector3[] = [];
+      const phase = v * Math.PI;
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const pt = shaftCurve.getPoint(t);
+        const ang = t * Math.PI * 6 + phase;
+        const rad = 0.052 + (t > 0.78 ? (t - 0.78) * 0.12 : 0);
+        vinePts.push(new THREE.Vector3(pt.x + Math.cos(ang) * rad, pt.y, pt.z + Math.sin(ang) * rad));
+      }
+      const vineCurve = new THREE.CatmullRomCurve3(vinePts);
+      const vineMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(vineCurve, 32, 0.019, 7, false),
+        woodMat
+      );
+      stormbreakerGroup.add(vineMesh);
+    }
+
+    // Braided Groot collar tendrils clasping the Uru head neck + glowing pommel cap
+    const collarWrap = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 10, 24), woodMat);
+    collarWrap.position.set(0, 0.48, 0);
+    collarWrap.rotation.x = Math.PI * 0.46;
+    const pommelRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 20), uruGoldGlowMat);
+    pommelRing.position.set(-0.07, -1.16, 0.02);
+    pommelRing.rotation.x = Math.PI * 0.5;
+    stormbreakerGroup.add(collarWrap, pommelRing);
+
+    // Sweeping MCU Bearded Dane-Axe Uru Blade (textured forged steel + rune channels)
     const axeShape = new THREE.Shape();
-    axeShape.moveTo(0.06, 0.42);
-    axeShape.quadraticCurveTo(0.46, 0.52, 0.58, 0.78);
-    axeShape.quadraticCurveTo(0.66, 0.55, 0.56, 0.26);
-    axeShape.quadraticCurveTo(0.32, 0.34, 0.06, 0.38);
+    axeShape.moveTo(0.04, 0.36);
+    axeShape.quadraticCurveTo(0.32, 0.42, 0.52, 0.66);
+    axeShape.quadraticCurveTo(0.68, 0.84, 0.74, 0.92);
+    axeShape.quadraticCurveTo(0.84, 0.55, 0.72, 0.18);
+    axeShape.quadraticCurveTo(0.46, 0.28, 0.04, 0.32);
+    axeShape.closePath();
     const axeGeo = new THREE.ExtrudeGeometry(axeShape, {
-      depth: 0.1,
+      depth: 0.11,
       bevelEnabled: true,
-      bevelThickness: 0.022,
-      bevelSize: 0.022,
-      bevelSegments: 2,
+      bevelThickness: 0.028,
+      bevelSize: 0.024,
+      bevelSegments: 3,
     });
-    axeGeo.translate(0, 0, -0.05);
+    axeGeo.translate(0, 0, -0.055);
     const axeBlade = new THREE.Mesh(axeGeo, uruMetalMat);
 
-    const axeEdgeGlow = new THREE.Mesh(
-      new THREE.TorusGeometry(0.28, 0.018, 8, 24, Math.PI * 0.72),
+    // Razor luminous plasma edge tracing the curved Dane-Axe cutting lip
+    const edgeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.74, 0.92, 0),
+      new THREE.Vector3(0.79, 0.55, 0),
+      new THREE.Vector3(0.72, 0.18, 0),
+    ]);
+    const axeRazorEdge = new THREE.Mesh(
+      new THREE.TubeGeometry(edgeCurve, 20, 0.016, 8, false),
       uruGoldGlowMat
     );
-    axeEdgeGlow.position.set(0.36, 0.52, 0);
-    axeEdgeGlow.rotation.z = -0.35;
 
-    const hammerHead = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.22), uruMetalMat);
-    hammerHead.position.set(-0.16, 0.52, 0);
-    const hammerRuneCore = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.24), uruGoldGlowMat);
-    hammerRuneCore.position.set(-0.16, 0.52, 0);
+    // Chamfered Octagonal Flat-Faced War Hammer Poll (opposite axe blade)
+    const hammerPoll = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.32, 8), uruMetalMat);
+    hammerPoll.rotation.z = Math.PI * 0.5;
+    hammerPoll.position.set(-0.19, 0.52, 0);
+
+    // Odinforce & Nidavellir dual-glow power conduits locking Groot shaft into Uru head
+    const neckSocket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.2), uruMetalMat);
+    neckSocket.position.set(0.0, 0.52, 0);
+    const powerVeinGold = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.018, 8, 24), uruGoldGlowMat);
+    powerVeinGold.position.set(-0.19, 0.52, 0);
+    powerVeinGold.rotation.y = Math.PI * 0.5;
+    const powerVeinBlue = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 8, 24), odinBlueMat);
+    powerVeinBlue.position.set(-0.34, 0.52, 0);
+    powerVeinBlue.rotation.y = Math.PI * 0.5;
 
     stormbreakerGroup.add(
-      handleLower,
-      handleUpper,
-      collarWrap,
       axeBlade,
-      axeEdgeGlow,
-      hammerHead,
-      hammerRuneCore
+      axeRazorEdge,
+      hammerPoll,
+      neckSocket,
+      powerVeinGold,
+      powerVeinBlue
     );
+
+    // Asgardian Power-Source Aura Farming (Norse Runic Projection Mandala + Nidavellir Star Halo)
+    const runicMandalaTex = createNorseRunicMandalaTexture(deviceProfile.textureSize);
+    const thorAuraMandala = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 3.4),
+      new THREE.MeshBasicMaterial({
+        map: runicMandalaTex,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    thorAuraMandala.position.set(0, 0.2, -0.45);
+    thorGroup.add(thorAuraMandala);
+
+    const nidavellirStarHalo = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 4.2),
+      new THREE.MeshBasicMaterial({
+        map: createRadialGlowTexture(
+          'rgba(255, 251, 235, 0.9)',
+          'rgba(250, 204, 21, 0.42)',
+          'rgba(56, 189, 248, 0.0)',
+          Math.min(deviceProfile.textureSize, 256)
+        ),
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    nidavellirStarHalo.position.set(0, 0.25, -0.55);
+    thorGroup.add(nidavellirStarHalo);
 
     // D. Volumetric 3D Forked Lightning Pool (thick additive plasma core + gold outer aura)
     interface ThorBoltSegment {
@@ -1433,7 +1529,16 @@ export function CinemaStage({
         stormbreakerGroup.rotation.x = lerp(0.0, 0.22, morph3D) + diveArc * 0.5;
         stormbreakerGroup.rotation.y = lerp(0.15, Math.PI * 2 + mouse.x * 0.4, morph3D) + elapsed * 0.35 * morph3D;
         stormbreakerGroup.rotation.z = lerp(-0.32, -0.18 + Math.sin(elapsed * 1.6) * 0.06, morph3D);
-        uruGoldGlowMat.emissiveIntensity = 1.1 + intensityBoost * 2.4;
+        uruGoldGlowMat.emissiveIntensity = 1.15 + intensityBoost * 2.5;
+        uruMetalMat.emissiveIntensity = 0.45 + intensityBoost * 1.45;
+        odinBlueMat.emissiveIntensity = 1.25 + intensityBoost * 2.2;
+
+        // Aura Farming: Norse Runic Seal & Nidavellir Star Halo spin behind Stormbreaker
+        thorAuraMandala.rotation.z = -elapsed * 0.42 * speed;
+        thorAuraMandala.scale.setScalar(lerp(0.65, 1.15 + intensityBoost * 0.24, morph3D));
+        (thorAuraMandala.material as THREE.MeshBasicMaterial).opacity = lerp(0.35, 0.84, morph3D);
+        nidavellirStarHalo.scale.setScalar(lerp(0.55, 1.1 + intensityBoost * 0.35, morph3D));
+        (nidavellirStarHalo.material as THREE.MeshBasicMaterial).opacity = lerp(0.25, 0.72, morph3D);
 
         // Volumetric Forked Golden Lightning Bolts
         const flickerTick = Math.floor(elapsed * 24 * speed);
