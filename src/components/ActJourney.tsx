@@ -1,0 +1,152 @@
+import { useState } from 'react';
+import { JOURNEY_SCENES } from '../data/portfolioData';
+import { Compass, GraduationCap, Trophy, GitBranch, Target, ChevronRight, PlaneLanding } from 'lucide-react';
+
+const SCENE_ICONS = [Trophy, GraduationCap, Trophy, GitBranch, Target];
+
+export function ActJourney() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const current = JOURNEY_SCENES[activeIdx];
+  const Icon = SCENE_ICONS[activeIdx] || Compass;
+
+  return (
+    <section id="act-2" className="relative min-h-screen py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
+      <div className="mx-auto max-w-7xl w-full space-y-10">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.22em] text-[#a1a1a6] uppercase mb-2">
+              <PlaneLanding className="h-4 w-4 text-[#d4b475]" />
+              <span>ACT II // ACADEMIC &amp; PERSONAL JOURNEY</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#f5f5f7]">
+              THE ORIGIN &amp; <span className="text-[#a1a1a6]">ACADEMIC PATH</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#a1a1a6]">
+            Step-by-step progression from early coding wins and BCA (Data Science) at Allahabad University to the bold MCA pivot and current NIMCET mission.
+          </p>
+        </div>
+
+        {/* Sequential Episode Selector + Detail Glass Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: 5-Scene Vertical Selector */}
+          <div className="lg:col-span-5 space-y-2.5">
+            {JOURNEY_SCENES.map((scene, idx) => {
+              const isSelected = idx === activeIdx;
+              return (
+                <button
+                  key={scene.id}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`w-full text-left cursor-pointer rounded-xl p-4 transition-all border backdrop-blur-md ${
+                    isSelected
+                      ? 'cinema-card border-white/35 translate-x-1'
+                      : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#a1a1a6]">
+                      {scene.sceneNumber} • {scene.era}
+                    </span>
+                    <span
+                      className={`font-mono-tech text-[10px] px-2 py-0.5 rounded-full border ${
+                        scene.status === 'ACTIVE MISSION'
+                          ? 'border-white/30 bg-white/10 text-[#f5f5f7]'
+                          : 'border-white/15 bg-white/[0.04] text-[#b8b8be]'
+                      }`}
+                    >
+                      {scene.status}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-[#f5f5f7]">{scene.title}</h3>
+                    <ChevronRight
+                      className={`h-4 w-4 shrink-0 transition-transform ${
+                        isSelected ? 'text-[#f5f5f7] translate-x-0.5' : 'text-[#6e6e73]'
+                      }`}
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-[#8e8e93] line-clamp-1">{scene.institution}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Active Scene Frosted Glass Panel */}
+          <div className="lg:col-span-7 cinema-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <div className="sprocket-strip absolute top-0 left-0 right-0 opacity-60" />
+            <div className="sprocket-strip absolute bottom-0 left-0 right-0 opacity-60" />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-3">
+                <div className="h-11 w-11 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-[#f5f5f7]">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="font-mono-tech text-xs text-[#d1d1d6]">{current.era}</div>
+                  <div className="text-xs text-[#8e8e93]">{current.institution}</div>
+                </div>
+              </div>
+              <span className="font-mono-tech text-xs px-3 py-1 rounded-md bg-white/[0.05] border border-white/12 text-[#d1d1d6]">
+                {current.sceneNumber} / 05
+              </span>
+            </div>
+
+            <h3 className="mt-6 font-display text-2xl sm:text-3xl font-bold text-[#f5f5f7]">
+              {current.title}
+            </h3>
+            <p className="mt-2 text-sm sm:text-base font-medium text-[#d1d1d6]">
+              {current.subtitle}
+            </p>
+            <p className="mt-4 text-sm sm:text-base text-[#b4b4ba] leading-relaxed">
+              {current.summary}
+            </p>
+
+            <div className="mt-6 space-y-2.5">
+              <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#8e8e93]">
+                KEY MILESTONES
+              </div>
+              {current.highlights.map((item) => (
+                <div
+                  key={item}
+                  className="flex items-start gap-2.5 rounded-xl bg-white/[0.035] border border-white/10 px-3.5 py-2.5 text-sm text-[#e5e5ea]"
+                >
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#d4b475] shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+              <div className="flex flex-wrap gap-2">
+                {current.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/12 text-[#d1d1d6]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveIdx((prev) => (prev - 1 + JOURNEY_SCENES.length) % JOURNEY_SCENES.length)}
+                  className="cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-mono-tech text-[#d1d1d6] hover:bg-white/10"
+                >
+                  ← Prev
+                </button>
+                <button
+                  onClick={() => setActiveIdx((prev) => (prev + 1) % JOURNEY_SCENES.length)}
+                  className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-mono-tech font-semibold text-[#08080b] hover:bg-white"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

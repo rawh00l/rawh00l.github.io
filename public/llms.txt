@@ -1,0 +1,47 @@
+# Rahul Patel (rawh00l) — Portfolio & Personal Biodata
+
+> Official portfolio and chronological biodata of Rahul Patel (`rawh00l`), Data Science graduate (BCA Data Science, CMP Degree College, University of Allahabad, 2026), full-stack & systems developer, and NIMCET aspirant aiming for NIT MCA programs.
+
+## Identity & Quick Facts
+- **Full Name:** Rahul Patel
+- **Handle / Alias:** `rawh00l` / `rahool.me`
+- **Academic ID:** `23BCAMCADS017`
+- **Location:** Prayagraj, Uttar Pradesh, India
+- **Education:** Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad (AU). Deliberately discontinued the integrated MCA at Allahabad University after completing BCA to prepare for NIMCET (NIT MCA Common Entrance Test) and target top National Institutes of Technology (NITs).
+- **Interests / Passions:** Gaming & Photography
+- **Primary Email:** pr918120@gmail.com
+- **Academic Email:** 23BCAMCADS017@cmpcollege.ac.in
+
+## Official Profiles & Websites
+- **Personal Web Studio (MLPocr Online):** https://rahool.me
+- **GitHub:** https://github.com/rawh00l
+- **LinkedIn:** https://www.linkedin.com/in/rahul-p-b164762a2
+- **Instagram (Personal):** https://www.instagram.com/rawh00l/
+- **Instagram (Photography):** https://www.instagram.com/sou.lphotography
+- **Photography Blog (Blogspot):** https://soulphotography12.blogspot.com/?m=1
+- **Portfolio URL:** https://rawh00l.github.io/
+
+## Competitive & Academic Milestones
+1. School-level champion in multiple logic and programming competitions (`C`, `Java`).
+2. Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad (`23BCAMCADS017`).
+3. 3rd Place in Competitive Coding / Tech Event organized by IIT Kharagpur (Prayagraj Chapter).
+4. Round 2 Qualifier in Pathway Hackathon (real-time data streaming & AI analytics).
+5. Discontinued integrated MCA at Allahabad University in 2026 to pursue NIMCET for NIT MCA admissions.
+
+## Chronological Project Series (2025 – 2026)
+1. **Fake News Detector (Image + Text)** (Aug 2025) — Multimodal AI fact-checking agent using Python, Gemini 1.5 Pro/Flash, and Google ADK. Repo: https://github.com/rawh00l/Fake-NewsDetecter-Image-Text-
+2. **Pathway AI Stream** (Sep 2025) — Real-time data streaming & LLM analytics engine (Pathway Hackathon Round 2 Qualifier). Repo: https://github.com/rawh00l/pathway-hackathon-project
+3. **Aadhaar Accessibility & Inclusion Analytics** (Apr 2026) — Privacy-preserving analytics using Laplace Differential Privacy, Inclusion Risk Score, and Bihar district maps. Live: https://rahul7279-aadhaar-accessibility-inclusion-analytics-app-lxzvmf.streamlit.app/ | Repo: https://github.com/rawh00l/aadhaar-accessibility-inclusion-analytics
+4. **SmartCampus V2** (Apr 2026) — Edge AI face recognition (MobileFaceNet, Google ML Kit) and Haversine GPS attendance platform with FastAPI & PostgreSQL. Repo: https://github.com/rawh00l/Smart-Campus-V2
+5. **SkillCheck Portal** (Apr–May 2026) — Client-side anti-cheat quiz & assessment portal using DOM Visibility API. Live: https://quizeswize.netlify.app/ | Repo: https://github.com/rawh00l/SkillCheck-Portal
+6. **TaskFlow** (May 2026) — Glassmorphism PHP 8 + MySQL weekly productivity suite with CSRF protection, `.env` secrets, and PHPMailer. Live: https://rahul-myproject.lovestoblog.com/my_project/index.php | Repo: https://github.com/rawh00l/TaskFlow
+7. **AirQR** (Aug 2026) — Air-gapped optical file transfer over animated QR streams across Kotlin Android and Web. Repo: https://github.com/rawh00l/AirQR
+8. **CUET PG (SCQP09) NTA CBT Simulator** (Nov 2026) — Zero-dependency client-side NTA/TCS iON style Computer-Based Test simulator with 5-state palette & analytics. Live: https://rawh00l.github.io/cuet-pg-cbt-simulator/ | Repo: https://github.com/rawh00l/cuet-pg-cbt-simulator
+9. **MLPocr — Multi-Page Screen & Image OCR** (Nov–Dec 2026) — Flagship offline OCR suite for Windows (`v1.10.3`), Android (`arm64/v7/x86_64`), Chrome/Edge Clipper, and Web Studio. Live: https://rahool.me | Repo: https://github.com/rawh00l/multi-page-screen-ocr
+10. **AppNetBlocker (ANB)** (Dec 2026) — Minimal per-app firewall for Windows (PyQt6 + Defender Firewall + PWA DNS isolation) and Android (Kotlin Jetpack Compose + rootless VpnService), `v3.1.0`. Repo: https://github.com/rawh00l/AppNetBlocker
+
+## Technical Stack
+- **Data Science & AI:** Python, R, Pandas, NumPy, Jupyter, Pathway SDK, Google Gemini / ADK, MobileFaceNet, Differential Privacy
+- **Full-Stack & Web:** JavaScript, TypeScript, React, Three.js, FastAPI, PHP 8, PostgreSQL, MySQL, Streamlit, HTML5, CSS3
+- **Desktop, Mobile & Systems:** Kotlin, Jetpack Compose, Android VpnService & ML Kit, PyQt6, Windows Defender COM API, C# / .NET, Chrome MV3 Extensions, Docker
+- **Foundations:** C, Java, Data Structures & Algorithms, Git & GitHub Actions

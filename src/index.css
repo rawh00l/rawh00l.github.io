@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+:root {
+  --cinema-bg: #08080b;
+  --cinema-panel: rgba(20, 21, 26, 0.78);
+  --cinema-accent: #e5e5ea;
+  --cinema-gold: #d4b475;
+  --cinema-ink: #f5f5f7;
+  --cinema-muted: #a1a1a6;
+  --cinema-border: rgba(255, 255, 255, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--cinema-bg);
+  color: var(--cinema-ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background-color: var(--cinema-bg);
+}
+
+.font-cinema {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-display {
+  font-family: 'Syne', -apple-system, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Subtle film grain overlay */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 35;
+  opacity: 0.016;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  animation: grainShift 0.5s steps(3) infinite;
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-1.5%, 1%); }
+  66% { transform: translate(1%, -1.5%); }
+  100% { transform: translate(0.5%, 0.5%); }
+}
+
+/* Subtle theater vignette */
+.theater-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 54%, rgba(5, 5, 8, 0.58) 88%, rgba(4, 4, 6, 0.88) 100%);
+}
+
+/* Subtle matte stage framing on wide screens */
+.velvet-curtain-left,
+.velvet-curtain-right {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: clamp(6px, 1.2vw, 14px);
+  z-index: 32;
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.5), rgba(8, 8, 11, 0.85));
+  opacity: 0.65;
+}
+
+.velvet-curtain-left {
+  left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.velvet-curtain-right {
+  right: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Subtle hairline CAD grid for Act I */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px, 36px 36px, 144px 144px, 144px 144px;
+}
+
+/* Minimal hairline accent divider */
+.sprocket-strip {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 16px,
+    rgba(255, 255, 255, 0.07) 16px,
+    rgba(255, 255, 255, 0.07) 22px,
+    transparent 22px,
+    transparent 38px
+  );
+  height: 3px;
+}
+
+/* Refined dark titanium frosted glass (lets 3D animations shine subtly behind cards/tables) */
+.cinema-card {
+  background: linear-gradient(160deg, rgba(22, 23, 29, 0.56) 0%, rgba(11, 12, 16, 0.66) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.cinema-card-cyan {
+  background: linear-gradient(160deg, rgba(20, 21, 27, 0.50) 0%, rgba(10, 11, 15, 0.60) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08080b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
