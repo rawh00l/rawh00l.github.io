@@ -47,12 +47,12 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
   };
 
   return (
-    <section id="act-3" className="relative py-16 sm:py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
+    <section id="act-3" className="relative py-16 sm:py-28 pb-24 sm:pb-28 px-4 sm:px-8 flex items-center scroll-mt-20">
       <div className="mx-auto max-w-7xl w-full space-y-6 sm:space-y-8">
         {/* Header + Mode Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#a1a1a6] uppercase mb-1.5">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#adadb6] uppercase mb-1.5">
               <Clapperboard className="h-4 w-4 text-[#d4b475]" />
               <span>ACT III // PROJECT SERIES</span>
             </div>
@@ -151,7 +151,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                     <h3 className="font-display text-xl sm:text-3xl font-extrabold text-[#f5f5f7] leading-tight">
                       {current.title}
                     </h3>
-                    <p className="mt-1.5 text-[11px] sm:text-xs font-mono-tech uppercase tracking-wider text-[#8e8e93]">
+                    <p className="mt-1.5 text-[11px] sm:text-xs font-mono-tech uppercase tracking-wider text-[#adadb6]">
                       {current.genre}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-wider text-[#8e8e93]">
+                  <div className="font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-wider text-[#adadb6]">
                     TECHNICAL BREAKDOWN
                   </div>
                   {current.architecture.map((point) => (
@@ -231,7 +231,7 @@ export function ActProjects({ projects, activeReelIndex, onSelectReel }: ActProj
                     <ChevronLeft className="h-4 w-4" />
                     <span>Prev</span>
                   </button>
-                  <span className="font-mono-tech text-xs text-[#8e8e93]">
+                  <span className="font-mono-tech text-xs text-[#adadb6]">
                     {safeIdx + 1} / {projects.length}
                   </span>
                   <button

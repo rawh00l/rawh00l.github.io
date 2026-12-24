@@ -1,47 +1,54 @@
 # Rahul Patel (rawh00l) — Portfolio & Personal Biodata
 
-> Official portfolio and chronological biodata of Rahul Patel (`rawh00l`), Data Science graduate (BCA Data Science, CMP Degree College, University of Allahabad, 2026), full-stack & systems developer, and NIMCET aspirant aiming for NIT MCA programs.
+> Official portfolio and chronological biodata of Rahul Patel (`rawh00l`), BCA (Data Science) graduate from CMP Degree College, University of Allahabad (2026), software developer, and NIMCET 2027 aspirant targeting top NITs. Open to Data Science & Software roles, internships and collaborations.
 
 ## Identity & Quick Facts
 - **Full Name:** Rahul Patel
-- **Handle / Alias:** `rawh00l` / `rahool.me`
+- **Handle / Web Studio:** `rawh00l` / `rahool.me`
 - **Academic ID:** `23BCAMCADS017`
 - **Location:** Prayagraj, Uttar Pradesh, India
-- **Education:** Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad (AU). Deliberately discontinued the integrated MCA at Allahabad University after completing BCA to prepare for NIMCET (NIT MCA Common Entrance Test) and target top National Institutes of Technology (NITs).
-- **Interests / Passions:** Gaming & Photography
+- **Availability:** Open to Data Science & Software roles, internships and collaborations
+- **Education & Decision:** Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad (AU). Left AU Integrated MCA to target top NITs via NIMCET 2027.
+- **Interests:** Gaming & Photography
 - **Primary Email:** pr918120@gmail.com
 - **Academic Email:** 23BCAMCADS017@cmpcollege.ac.in
+- **Résumé (PDF):** https://rawh00l.github.io/Rahul-Patel-Resume.pdf
 
 ## Official Profiles & Websites
-- **Personal Web Studio (MLPocr Online):** https://rahool.me
-- **GitHub:** https://github.com/rawh00l
-- **LinkedIn:** https://www.linkedin.com/in/rahul-p-b164762a2
-- **Instagram (Personal):** https://www.instagram.com/rawh00l/
-- **Instagram (Photography):** https://www.instagram.com/sou.lphotography
-- **Photography Blog (Blogspot):** https://soulphotography12.blogspot.com/?m=1
+- **rahool.me:** https://rahool.me — Personal Domain & MLPocr Web Studio
+- **GitHub (@rawh00l):** https://github.com/rawh00l — 9 Shipped Builds & Open-Source Releases
+- **LinkedIn:** https://www.linkedin.com/in/rahul-p-b164762a2 — Rahul Patel — Professional Profile
+- **CUET PG CBT Simulator:** https://rawh00l.github.io/cuet-pg-cbt-simulator/ — Live NTA / TCS iON Interface
+- **Aadhaar Inclusion Analytics:** https://rahul7279-aadhaar-accessibility-inclusion-analytics-app-lxzvmf.streamlit.app/ — Live Streamlit Geospatial Dashboard
+- **SkillCheck Portal:** https://quizeswize.netlify.app/ — Live Anti-Cheat Assessment Web App
+- **@rawh00l (IG):** https://www.instagram.com/rawh00l/ — Personal Instagram Handle
+- **@sou.lphotography:** https://www.instagram.com/sou.lphotography — Photography Instagram & Visual Reels
+- **Blogspot (Soul Photography):** https://soulphotography12.blogspot.com/?m=1 — soulphotography12.blogspot.com
+- **Direct Email:** mailto:pr918120@gmail.com — pr918120@gmail.com
 - **Portfolio URL:** https://rawh00l.github.io/
 
-## Competitive & Academic Milestones
-1. School-level champion in multiple logic and programming competitions (`C`, `Java`).
-2. Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad (`23BCAMCADS017`).
-3. 3rd Place in Competitive Coding / Tech Event organized by IIT Kharagpur (Prayagraj Chapter).
-4. Round 2 Qualifier in Pathway Hackathon (real-time data streaming & AI analytics).
-5. Discontinued integrated MCA at Allahabad University in 2026 to pursue NIMCET for NIT MCA admissions.
+## Academic & Competitive Milestones
+1. **Logic Foundations & School Champion** (PRE-2023 • ORIGIN) — Started with foundational programming in C and Java, winning multiple school-level logic and coding championships while developing a fascination with computational systems.
+2. **BCA (Data Science) — University of Allahabad** (2023 – 2026 • ACT II) — Completed Bachelor of Computer Applications (Data Science) in 2026. Mastered statistical computing in R, numerical Python pipelines, data mining, deep learning, and secure full-stack engineering.
+3. **IIT Kharagpur Competitive Tech Podium & Pathway Hackathon** (2025 – 2026 • BREAKOUT) — Secured 3rd Place in the Competitive Coding / Tech Event (2025–26, Category: Competitive Programming & Problem Solving) organized by IIT Kharagpur (Prayagraj Chapter), and qualified for Round 2 of the Pathway Global Hackathon with a real-time streaming LLM analytics pipeline.
+4. **Left AU Integrated MCA to Target Top NITs via NIMCET 2027** (2026 • STRATEGIC DECISION) — Completed BCA (Data Science) in 2026 at CMP Degree College, University of Allahabad, and intentionally left the integrated MCA track at AU to target India’s premier National Institutes of Technology (NITs) via NIMCET 2027.
+5. **Mission NIT — NIMCET 2027 & Flagship Engineering** (LATE 2026 – PRESENT • ACTIVE MISSION) — Actively preparing full-throttle for NIMCET 2027 (Mathematics, Analytical Reasoning, Computer Awareness, English) while shipping production cross-platform utilities including MLPocr on rahool.me, AppNetBlocker v3.1.0, and an authentic NTA CBT exam simulator.
 
-## Projects (Ordered by Impact)
-1. **MLPocr — Multi-Page Screen & Image OCR** (Nov–Dec 2026) — Flagship offline OCR suite for Windows (`v1.10.3`), Android (`arm64/v7/x86_64`), Chrome/Edge Clipper, and Web Studio. Live: https://rahool.me | Repo: https://github.com/rawh00l/multi-page-screen-ocr
-2. **AppNetBlocker (ANB)** (Dec 2026) — Minimal per-app firewall for Windows (PyQt6 + Defender Firewall + PWA DNS isolation) and Android (Kotlin Jetpack Compose + rootless VpnService), `v3.1.0`. Repo: https://github.com/rawh00l/AppNetBlocker
-3. **SmartCampus V2** (Apr 2026) — Edge AI face recognition (MobileFaceNet, Google ML Kit) and Haversine GPS attendance platform with FastAPI & PostgreSQL. Repo: https://github.com/rawh00l/Smart-Campus-V2
-4. **CUET PG (SCQP09) NTA CBT Simulator** (Nov 2026) — Zero-dependency client-side NTA/TCS iON style Computer-Based Test simulator with 5-state palette & analytics. Live: https://rawh00l.github.io/cuet-pg-cbt-simulator/ | Repo: https://github.com/rawh00l/cuet-pg-cbt-simulator
-5. **Aadhaar Accessibility & Inclusion Analytics** (Apr 2026) — Privacy-preserving analytics using Laplace Differential Privacy, Inclusion Risk Score, and Bihar district maps. Live: https://rahul7279-aadhaar-accessibility-inclusion-analytics-app-lxzvmf.streamlit.app/ | Repo: https://github.com/rawh00l/aadhaar-accessibility-inclusion-analytics
-6. **Pathway AI Stream** (Sep 2025) — Real-time data streaming & LLM analytics engine (Pathway Hackathon Round 2 Qualifier). Repo: https://github.com/rawh00l/pathway-hackathon-project
-7. **AirQR** (Aug 2026) — Air-gapped optical file transfer over animated QR streams across Kotlin Android and Web. Repo: https://github.com/rawh00l/AirQR
-8. **TaskFlow** (May 2026) — Glassmorphism PHP 8 + MySQL weekly productivity suite with CSRF protection, `.env` secrets, and PHPMailer. Live: https://rahul-myproject.lovestoblog.com/my_project/index.php | Repo: https://github.com/rawh00l/TaskFlow
-9. **SkillCheck Portal** (Apr–May 2026) — Client-side anti-cheat quiz & assessment portal using DOM Visibility API. Live: https://quizeswize.netlify.app/ | Repo: https://github.com/rawh00l/SkillCheck-Portal
-10. **Fake News Detector (Image + Text)** (Aug 2025) — Multimodal AI fact-checking agent using Python, Gemini 1.5 Pro/Flash, and Google ADK. Repo: https://github.com/rawh00l/Fake-NewsDetecter-Image-Text-
+## Projects (9 Shipped Builds, Ordered by Impact)
+1. **MLPocr — Multi-Page Screen & Image OCR** (NOV–DEC 2026) — Flagship Offline Windows, Android, Extension & Web OCR Studio (rahool.me). Repo: https://github.com/rawh00l/multi-page-screen-ocr | Live: https://rahool.me
+2. **AppNetBlocker (ANB)** (DEC 2026) — Ultra-Minimal Per-App Internet Firewall for Windows & Android. Repo: https://github.com/rawh00l/AppNetBlocker
+3. **SmartCampus V2** (APR 2026) — Edge AI Face Recognition & GPS Anti-Proxy Attendance System. Repo: https://github.com/rawh00l/Smart-Campus-V2
+4. **CUET PG (SCQP09) NTA CBT Simulator** (NOV 2026) — Pixel-Faithful NTA / TCS iON Computer-Based Test Environment. Repo: https://github.com/rawh00l/cuet-pg-cbt-simulator | Live: https://rawh00l.github.io/cuet-pg-cbt-simulator/
+5. **Aadhaar Accessibility & Inclusion Analytics** (APR 2026) — Differential Privacy & Geo-Spatial Digital Identity Framework. Repo: https://github.com/rawh00l/aadhaar-accessibility-inclusion-analytics | Live: https://rahul7279-aadhaar-accessibility-inclusion-analytics-app-lxzvmf.streamlit.app/
+6. **Pathway AI Stream** (SEP 2025) — Real-Time Streaming & LLM Analytics Engine (Hackathon Round 2). Repo: https://github.com/rawh00l/pathway-hackathon-project
+7. **AirQR** (AUG 2026) — Air-Gapped Optical File Transfer via Animated QR Streams. Repo: https://github.com/rawh00l/AirQR
+8. **SkillCheck Portal** (APR–MAY 2026) — Anti-Cheat Client-Side Assessment & Percentile Engine. Repo: https://github.com/rawh00l/SkillCheck-Portal | Live: https://quizeswize.netlify.app/
+9. **Fake News Detector (Image + Text)** (AUG 2025) — 2-Step Multimodal AI Fact-Checking Agent. Repo: https://github.com/rawh00l/Fake-NewsDetecter-Image-Text-
 
 ## Technical Stack
-- **Data Science & AI:** Python, R, Pandas, NumPy, Jupyter, Pathway SDK, Google Gemini / ADK, MobileFaceNet, Differential Privacy
-- **Full-Stack & Web:** JavaScript, TypeScript, React, Three.js, FastAPI, PHP 8, PostgreSQL, MySQL, Streamlit, HTML5, CSS3
-- **Desktop, Mobile & Systems:** Kotlin, Jetpack Compose, Android VpnService & ML Kit, PyQt6, Windows Defender COM API, C# / .NET, Chrome MV3 Extensions, Docker
-- **Foundations:** C, Java, Data Structures & Algorithms, Git & GitHub Actions
+- **Data Science & AI:** Python, R (Statistical Computing), Pandas & NumPy, Jupyter, Pathway SDK, Gemini / ADK, MobileFaceNet, Differential Privacy
+- **Full-Stack & Web:** JavaScript / TypeScript, React & Three.js, FastAPI, PHP 8, PostgreSQL, MySQL, Streamlit, HTML5 / CSS3
+- **Desktop, Mobile & Systems:** Kotlin (Jetpack Compose), Android VpnService & ML Kit, PyQt6, Windows Defender API, C# / .NET, Chrome MV3 Extensions, Docker
+- **Core Foundations:** C, Java, Data Structures & Algorithms, NIMCET Quant & Reasoning, Git & GitHub Actions
+
+_Auto-generated from portfolioData.ts on 2026-12-24_

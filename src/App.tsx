@@ -85,6 +85,18 @@ export function App() {
 
   useEffect(() => {
     void fetchLiveConfig(false);
+    // Strip tracking params (utm_*, fbclid, etc.) while preserving functional params (?preset=, ?overlay=, ?code=, ?admin=)
+    const url = new URL(window.location.href);
+    let dirty = false;
+    for (const key of [...url.searchParams.keys()]) {
+      if (key.startsWith('utm_') || ['fbclid', 'gclid', 'igshid', 'ref', 'mc_cid', 'mc_eid'].includes(key)) {
+        url.searchParams.delete(key);
+        dirty = true;
+      }
+    }
+    if (dirty) {
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
   }, [fetchLiveConfig]);
 
   useEffect(() => {
@@ -364,6 +376,7 @@ export function App() {
       <main className="relative z-20 w-full overflow-x-clip">
         <ActTitleCard
           profile={siteConfig.profile}
+          projectCount={siteConfig.projects.length}
           scrollPercent={scrollPercent}
           onStartScreening={() => jumpToSection('act-2')}
           onReplayLiftoff={replayLiftoff}
@@ -384,7 +397,6 @@ export function App() {
             profile={siteConfig.profile}
             links={siteConfig.links}
             onBackToTop={() => jumpToSection('act-1')}
-            onOpenAdmin={() => setAdminOpen(true)}
           />
         )}
       </main>

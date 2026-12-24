@@ -29,7 +29,7 @@ export function BottomScrubber({ currentAct, scrollPercent, onJumpToSection }: B
                 key={chap.id}
                 onClick={() => onJumpToSection(chap.id)}
                 className={`cursor-pointer flex flex-col items-center justify-center rounded-xl py-1.5 min-h-[44px] transition-colors ${
-                  active ? 'bg-white/12 text-[#f5f5f7]' : 'text-[#8e8e93] hover:text-[#d1d1d6]'
+                  active ? 'bg-white/12 text-[#f5f5f7]' : 'text-[#adadb6] hover:text-[#e5e5ea]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -46,7 +46,7 @@ export function BottomScrubber({ currentAct, scrollPercent, onJumpToSection }: B
               key={chap.id}
               onClick={() => onJumpToSection(chap.id)}
               className={`cursor-pointer font-mono-tech text-[11px] transition-colors truncate ${
-                currentAct === idx ? 'text-[#f5f5f7] font-semibold' : 'text-[#7d7d85] hover:text-[#d1d1d6]'
+                currentAct === idx ? 'text-[#f5f5f7] font-semibold' : 'text-[#adadb6] hover:text-[#e5e5ea]'
               }`}
             >
               {chap.label}

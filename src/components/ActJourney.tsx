@@ -15,12 +15,12 @@ export function ActJourney({ journey }: ActJourneyProps) {
   const Icon = SCENE_ICONS[safeIdx] || Compass;
 
   return (
-    <section id="act-2" className="relative py-16 sm:py-28 px-4 sm:px-8 flex items-center scroll-mt-20">
+    <section id="act-2" className="relative py-16 sm:py-28 pb-24 sm:pb-28 px-4 sm:px-8 flex items-center scroll-mt-20">
       <div className="mx-auto max-w-7xl w-full space-y-6 sm:space-y-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#a1a1a6] uppercase mb-1.5">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#adadb6] uppercase mb-1.5">
               <PlaneLanding className="h-4 w-4 text-[#d4b475]" />
               <span>ACT II // ACADEMIC JOURNEY</span>
             </div>
@@ -28,8 +28,8 @@ export function ActJourney({ journey }: ActJourneyProps) {
               ORIGIN &amp; <span className="text-[#c7c7cc]">ACADEMIC PATH</span>
             </h2>
           </div>
-          <p className="max-w-md text-xs sm:text-sm text-[#a1a1a6]">
-            Step-by-step progression from early coding wins and BCA (Data Science) at Allahabad University to the bold MCA pivot and current NIMCET mission.
+          <p className="max-w-md text-xs sm:text-sm text-[#c7c7cc]">
+            Step-by-step progression from early coding wins and BCA (Data Science) at Allahabad University to targeting top NITs via NIMCET 2027.
           </p>
         </div>
 
@@ -47,7 +47,7 @@ export function ActJourney({ journey }: ActJourneyProps) {
                     : 'bg-white/[0.03] border-white/10 text-[#a1a1a6]'
                 }`}
               >
-                <div className="font-mono-tech text-[10px] text-[#8e8e93] whitespace-nowrap">
+                <div className="font-mono-tech text-[10px] text-[#adadb6] whitespace-nowrap">
                   {scene.sceneNumber}
                 </div>
                 <div className="text-xs font-semibold text-[#f5f5f7] whitespace-nowrap mt-0.5">
@@ -114,7 +114,7 @@ export function ActJourney({ journey }: ActJourneyProps) {
                 </div>
                 <div className="min-w-0">
                   <div className="font-mono-tech text-[11px] text-[#d1d1d6] truncate">{current.era}</div>
-                  <div className="text-xs text-[#8e8e93] truncate">{current.institution}</div>
+                  <div className="mt-0.5 text-xs text-[#adadb6] truncate">{current.institution}</div>
                 </div>
               </div>
               <span className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-white/[0.05] border border-white/12 text-[#d1d1d6] whitespace-nowrap">
@@ -133,7 +133,7 @@ export function ActJourney({ journey }: ActJourneyProps) {
             </p>
 
             <div className="mt-5 space-y-2">
-              <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#8e8e93]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#adadb6]">
                 KEY MILESTONES
               </div>
               {current.highlights.map((item) => (

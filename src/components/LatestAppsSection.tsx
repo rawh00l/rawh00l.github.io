@@ -24,7 +24,13 @@ interface CompiledAppRelease {
 }
 
 const IGNORED_REPOS = new Set(['rawh00l', 'rawh00l.github.io']);
-const CACHE_KEY = 'rawh00l_compiled_apps_v2';
+const CACHE_KEY = 'rawh00l_compiled_apps_v3';
+
+const REPO_DISPLAY_NAMES: Record<string, string> = {
+  'multi-page-screen-ocr': 'MLPocr — Multi-Page Screen & PDF OCR',
+  AppNetBlocker: 'AppNetBlocker (ANB)',
+  AirQR: 'AirQR — Air-Gapped QR File Transfer',
+};
 
 function detectPlatform(filename: string): PlatformKind {
   const lower = filename.toLowerCase();
@@ -201,7 +207,7 @@ export function LatestAppsSection() {
 
             return {
               repo: r.name,
-              title: r.name.replace(/[-_]+/g, ' '),
+              title: REPO_DISPLAY_NAMES[r.name] || r.name.replace(/[-_]+/g, ' '),
               description: r.description || 'Latest compiled GitHub Release.',
               tagName: relData.tag_name || 'latest',
               publishedAt: relData.published_at || r.pushed_at,
@@ -251,18 +257,18 @@ export function LatestAppsSection() {
   }, [releases, filter]);
 
   return (
-    <section id="act-apps" className="relative py-16 sm:py-24 px-4 sm:px-8 scroll-mt-20">
+    <section id="act-apps" className="relative py-16 sm:py-24 pb-24 sm:pb-28 px-4 sm:px-8 scroll-mt-20">
       <div className="mx-auto max-w-7xl w-full space-y-6 sm:space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#a1a1a6] uppercase mb-1.5">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] text-[#adadb6] uppercase mb-1.5">
               <Package className="h-4 w-4 text-[#d4b475]" />
               <span>ACT IV // GITHUB RELEASES FEED</span>
             </div>
             <h2 className="font-display text-2xl sm:text-5xl font-bold text-[#f5f5f7]">
               LATEST COMPILED <span className="text-[#c7c7cc]">APPS</span>
             </h2>
-            <p className="mt-2 max-w-2xl text-xs sm:text-sm text-[#a1a1a6]">
+            <p className="mt-2 max-w-2xl text-xs sm:text-sm text-[#c7c7cc]">
               Direct downloads for Windows installers, Android APKs, and browser extensions—automatically updated whenever a new GitHub Release is published.
             </p>
           </div>

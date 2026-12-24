@@ -1213,12 +1213,34 @@ export function CinemaStage({
     const clock = new THREE.Clock();
     let animId = 0;
     let isPaused = document.hidden;
+    let isOffscreen = false;
+    let reducedMotion = initialProfile.prefersReducedMotion;
+    let renderedReducedFrame = false;
     let lastColorSignature = '';
     let lastQualityMode = configRef.current.qualityMode || 'auto';
     let activeProfile = deviceProfile;
     let effectiveParticles = configRef.current.particleCount;
     let prevProgress = 0;
     let scrollVelSmooth = 0;
+
+    const motionMql = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = () => {
+      reducedMotion = motionMql?.matches === true;
+      renderedReducedFrame = false;
+    };
+    motionMql?.addEventListener?.('change', handleMotionChange);
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isOffscreen = entries[0] ? !entries[0].isIntersecting : false;
+              if (!isOffscreen) clock.getDelta();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    observer?.observe(container);
 
     const handleVisibility = () => {
       isPaused = document.hidden;
@@ -1232,7 +1254,11 @@ export function CinemaStage({
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      if (isPaused) return;
+      if (isPaused || isOffscreen) return;
+      if (reducedMotion && renderedReducedFrame && Math.abs(scrollProgressRef.current - prevProgress) < 0.002) {
+        return;
+      }
+      renderedReducedFrame = true;
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
       const cfg = configRef.current;
@@ -1875,6 +1901,8 @@ export function CinemaStage({
 
     return () => {
       cancelAnimationFrame(animId);
+      observer?.disconnect();
+      motionMql?.removeEventListener?.('change', handleMotionChange);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('touchmove', handleTouchMove);

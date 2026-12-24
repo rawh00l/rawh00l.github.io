@@ -66,7 +66,7 @@ export function TopMarquee({
               <div className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] text-[#f5f5f7] whitespace-nowrap">
                 RAHUL <span className="text-[#a1a1a6] font-semibold">PATEL</span>
               </div>
-              <div className="font-mono-tech text-[10px] text-[#8e8e93] tracking-wider whitespace-nowrap">
+              <div className="font-mono-tech text-[10px] text-[#adadb6] tracking-wider whitespace-nowrap">
                 {autoTourActive
                   ? 'AUTO-TOUR PLAYING'
                   : `00:${mins}:${secs}:${frames} • ${scrollPercent < 0.08 ? '2D' : '3D'}`}
